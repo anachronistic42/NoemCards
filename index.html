@@ -156,7 +156,8 @@ body.drag-col .pinned-area.empty{display:flex}
 .glue-ph{flex:1 1 0;min-height:calc(48px*var(--u));border-radius:calc(16px*var(--u))}
 .column.merge-target{outline:2px solid var(--accent);outline-offset:-2px;box-shadow:0 0 0 calc(5px*var(--u)) color-mix(in srgb,var(--accent) 18%,transparent)}
 .column.pin-over .col-header{box-shadow:inset 0 0 0 2px var(--h-ink)}
-.column.drag-keep{opacity:.55}
+.column.drag-keep,.card.drag-keep{opacity:.55}
+.card.merge-target{outline:2px solid var(--accent);outline-offset:-2px;box-shadow:0 0 0 calc(4px*var(--u)) color-mix(in srgb,var(--accent) 20%,transparent)}
 .edge-zone{position:absolute;top:0;bottom:0;z-index:20;pointer-events:none;display:flex;align-items:center;justify-content:center;color:var(--accent);font:800 calc(30px*var(--u))/1 var(--display);opacity:.55;transition:opacity .15s,background .15s}
 .edge-zone[hidden]{display:none}
 .edge-zone.L{background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 16%,transparent),transparent)}
@@ -492,7 +493,7 @@ body.is-panning,body.is-panning *{cursor:grabbing !important;user-select:none !i
     <h3 class="sub">Палитра</h3><div class="chips" id="palList"></div>
     <h3 class="sub">Фон</h3><div class="chips" id="bgpList"></div>
     <h3 class="sub">Оформление колонок</h3><div class="chips" id="csList"></div>
-    <div class="app-ver" id="appVer">v2.4</div>
+    <div class="app-ver" id="appVer">v2.5</div>
   </div>
 
   <div class="modal" id="modal">
@@ -1928,6 +1929,25 @@ function placeColPH(container, ref){
   }, [colPH.parentNode, container]);
 }
 
+/* Ctrl + drop of a card on another card: the text of the dragged one is appended to the target on a new line, the dragged card disappears */
+function findCardAnywhere(id){
+  for(const c of state.columns){
+    const i = c.cards.findIndex(x => x.id === id);
+    if(i >= 0) return { card: c.cards[i], list: c.cards, i };
+  }
+  const i = state.trash.findIndex(x => x.id === id);
+  return i >= 0 ? { card: state.trash[i], list: state.trash, i } : null;
+}
+function mergeCardInto(srcId, toId){
+  const src = findCardAnywhere(srcId), dst = findCardAnywhere(toId);
+  if(!src || !dst || src.card === dst.card){ render(); return; }
+  const add = src.card.text.replace(/\s+$/, '');
+  if(add.trim()) dst.card.text = dst.card.text.trim() ? dst.card.text.replace(/\s+$/, '') + '\n' + add : add;
+  src.list.splice(src.list.indexOf(src.card), 1);
+  commit('Карточки объединены', null, true);
+  toast('Карточки объединены');
+}
+
 document.addEventListener('dragstart', e => {
   const t = e.target instanceof Element ? e.target : null;
   if(!t) return;
@@ -2008,6 +2028,27 @@ document.addEventListener('dragover', e => {
     trashPanel.classList.toggle('over', !!overTrash && dragState.from !== 'trash');
     if(overTrash){ removePH(); return; }
 
+    /* Ctrl held over another card: the dragged card will be merged into it (its text goes on a new line) */
+    const mEl = (e.ctrlKey || e.metaKey) && e.target.closest ? e.target.closest('.card') : null;
+    if(mEl && mEl.closest('.column') && mEl.dataset.id !== dragState.id){
+      if(dragState.el && !dragState.el.classList.contains('drag-keep')){
+        dragState.el.classList.remove('dragging');
+        dragState.el.classList.add('drag-keep');
+      }
+      removePH();
+      if(dragState.mcard !== mEl.dataset.id){
+        clearMarks();
+        mEl.classList.add('merge-target');
+        dragState.mcard = mEl.dataset.id;
+      }
+      return;
+    }
+    if(dragState.mcard){ clearMarks(); dragState.mcard = null; }
+    if(dragState.el && dragState.el.classList.contains('drag-keep')){
+      dragState.el.classList.remove('drag-keep');
+      dragState.el.classList.add('dragging');
+    }
+
     if(hdrCol){ removePH(); return; }
     const overAdd = e.target.closest && e.target.closest('.add-column');
     const ac = board.querySelector('.add-column');
@@ -2082,6 +2123,15 @@ document.addEventListener('drop', e => {
       cleanupDrag();
       moveCardToNewColumn(st.from, st.id);
       return;
+    }
+    if(e.ctrlKey || e.metaKey){
+      const mEl = e.target.closest && e.target.closest('.card');
+      if(mEl && mEl.closest('.column') && mEl.dataset.id !== st.id){
+        const toCard = mEl.dataset.id;
+        cleanupDrag();
+        mergeCardInto(st.id, toCard);
+        return;
+      }
     }
     const hdrEl = e.target.closest && e.target.closest('.col-header');
     const hdrCol = hdrEl && !hdrEl.classList.contains('g-head') ? hdrEl.closest('.column') : null;
@@ -2500,26 +2550,63 @@ $('btnSaveAs').addEventListener('click', saveAs);
 $('btnOpen').addEventListener('click', openFile);
 $('btnNew').addEventListener('click', () => newProject());
 
-/* hotkeys */
+/* hotkeys: the physical key decides (so Ctrl+Z, Ctrl+Y, Ctrl+S, Ctrl+O work on the Russian layout too) */
+function hotKey(e){
+  const m = /^Key([A-Z])$/.exec(e.code || '');
+  return m ? m[1].toLowerCase() : String(e.key || '').toLowerCase();
+}
 document.addEventListener('keydown', e => {
   if(modal.classList.contains('open')) return;
   const t = e.target;
   const isField = t && (t.isContentEditable || t.tagName === 'INPUT' || t.tagName === 'TEXTAREA');
   const meta = e.ctrlKey || e.metaKey;
-  if(meta && e.key.toLowerCase() === 'z' && !e.shiftKey){
+  const k = hotKey(e);
+  if(meta && k === 'z' && !e.shiftKey){
     if(isField) return;
     e.preventDefault(); undo();
-  } else if(meta && ((e.key.toLowerCase() === 'z' && e.shiftKey) || e.key.toLowerCase() === 'y')){
+  } else if(meta && ((k === 'z' && e.shiftKey) || k === 'y')){
     if(isField) return;
     e.preventDefault(); redo();
-  } else if(meta && e.key.toLowerCase() === 's'){
+  } else if(meta && k === 's'){
     if(isField) return;
     e.preventDefault();
     if(e.shiftKey) saveAs(); else saveSilent();
-  } else if(meta && e.key.toLowerCase() === 'o'){
+  } else if(meta && k === 'o'){
     if(isField) return;
     e.preventDefault(); openFile();
   }
+});
+
+/* Ctrl+V outside of any text field: the text becomes a new card in the column under the mouse; on the background it goes
+   to the double-pinned column, and if there is none - into a new column */
+let lastMouse = null;
+document.addEventListener('mousemove', e => { lastMouse = { x: e.clientX, y: e.clientY }; }, { passive: true });
+document.addEventListener('dragover', e => { lastMouse = { x: e.clientX, y: e.clientY }; }, { passive: true });
+function isTextField(x){ return !!x && x.nodeType === 1 && (x.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(x.tagName)); }
+document.addEventListener('paste', e => {
+  if(e.defaultPrevented || modal.classList.contains('open')) return;
+  if(isTextField(document.activeElement) || isTextField(e.target)) return;
+  const text = String((e.clipboardData && e.clipboardData.getData('text/plain')) || '').replace(/\r\n?/g, '\n').trim();
+  if(!text) return;
+  const el = lastMouse ? document.elementFromPoint(lastMouse.x, lastMouse.y) : null;
+  if(el && el.closest('#trashPanel,#setPop,#bgPop,.modal')) return;
+  e.preventDefault();
+  const groupCol = g => g ? (state.columns.find(c => c.gid === g.id && c.id === g.active) || state.columns.find(c => c.gid === g.id)) : null;
+  let col = null;
+  const colEl = el && el.closest('.column');
+  const gEl = el && el.closest('.group');
+  if(colEl) col = getCol(colEl.dataset.id);
+  else if(gEl) col = groupCol(state.groups.find(g => g.id === gEl.dataset.gid));
+  if(!col){
+    col = state.columns.find(c => c.pinned && c.pin2 && !c.gid) || groupCol(state.groups.find(g => g.pinned && g.pin2)) || null;
+  }
+  const card = { id: uid(), text, done:false, pinned:false };
+  if(col) col.cards.unshift(card);
+  else state.columns.push({ id: uid(), title:'Новая колонка', color: PALETTE[state.columns.length % PALETTE.length], pinned:false, cards:[card] });
+  commit('Карточка из буфера', null, true);
+  const ce = document.querySelector('.card[data-id="' + card.id + '"]');
+  if(ce) ce.scrollIntoView({ block:'nearest', inline:'nearest' });
+  toast('Карточка добавлена');
 });
 
 /* ---------------- BACKGROUND IMAGE ---------------- */
