@@ -2,7 +2,7 @@
 <html lang="ru" data-theme="light">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&display=swap">
 <title>Noem/cards</title>
@@ -403,6 +403,52 @@ body.is-panning,body.is-panning *{cursor:grabbing !important;user-select:none !i
 body.drag-card .add-card .ac-d{display:inline}
 body.drag-card .add-card .i.ac-d{display:block}
 body.drag-card .add-card .ac-t,body.drag-card .add-card .i:not(.ac-d){display:none}
+
+/* v2.8: Android / touch */
+.app{height:100vh;height:100dvh}
+.rail,.pin-sep,.bg-drop.has{touch-action:none}
+.card-actions .split{display:none}
+.card.has-sel .card-actions .split{display:flex}
+.mod-bar[hidden]{display:none}
+.mod-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(70px*var(--u));z-index:56;display:flex;gap:calc(4px*var(--u));padding:calc(5px*var(--u));max-width:calc(100vw - 16px);background:var(--pn);border:1px solid var(--border);border-radius:99px;box-shadow:var(--shadow)}
+.mod-bar button{height:calc(34px*var(--u));padding:0 calc(12px*var(--u));border-radius:99px;border:1px solid transparent;background:transparent;color:var(--text);font:600 calc(11px*var(--u)) var(--mono);letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;cursor:pointer}
+.mod-bar button.on{background:var(--accent);color:#fff}
+.touch-ghost{position:fixed;left:0;top:0;z-index:1000;margin:0;pointer-events:none;opacity:.93;box-shadow:var(--shadow-lg);will-change:transform;transform-origin:0 0}
+body.touch-dragging{-webkit-user-select:none;user-select:none}
+html[data-touch]{-webkit-tap-highlight-color:transparent}
+html[data-touch] body{touch-action:manipulation;overscroll-behavior:none}
+html[data-touch] .card,html[data-touch] .col-header,html[data-touch] .trash-group-head{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html[data-touch] .card:hover{transform:none}
+html[data-touch] .card{padding-bottom:calc(38px*var(--u))}
+html[data-touch] .chip .card{padding-bottom:calc(6px*var(--u))}
+html[data-touch] .chip .card-actions{display:none}
+html[data-touch] .card-actions{opacity:1;pointer-events:auto}
+html[data-touch] .card-actions .mini,html[data-touch][data-view=vertical] .card-actions .mini{width:calc(34px*var(--u));height:calc(32px*var(--u))}
+html[data-touch] .card-actions .mini .i{width:calc(17px*var(--u));height:calc(17px*var(--u))}
+html[data-touch][data-view=vertical] .card{padding-bottom:calc(38px*var(--u))}
+html[data-touch][data-view=vertical] .card-actions{top:auto;bottom:calc(3px*var(--u));right:calc(6px*var(--u));transform:none;padding:0;background:none;box-shadow:none}
+html[data-touch] .col-actions{opacity:1}
+html[data-touch] .col-header .mini{width:calc(34px*var(--u));height:calc(34px*var(--u))}
+html[data-touch] .col-header .mini .i{width:calc(18px*var(--u));height:calc(18px*var(--u))}
+html[data-touch] .check{position:relative}
+html[data-touch] .check::before{content:"";position:absolute;inset:-10px}
+html[data-touch] .add-card{padding:calc(13px*var(--u)) calc(12px*var(--u))}
+html[data-touch] .btn,html[data-touch] .icon-btn{height:calc(38px*var(--u))}
+html[data-touch] .icon-btn{width:calc(38px*var(--u))}
+html[data-touch] .toasts{left:12px;right:12px;bottom:auto;top:calc(70px*var(--u));align-items:center}
+@media (max-width:900px){
+  .topbar{height:auto;flex-wrap:wrap;row-gap:calc(6px*var(--u));padding:calc(6px*var(--u)) calc(10px*var(--u));gap:calc(8px*var(--u))}
+  .brand{font-size:calc(13px*var(--u))}
+  .file-name,.spacer{display:none}
+  .search-wrap{flex:1 1 calc(120px*var(--u));max-width:none;min-width:calc(90px*var(--u))}
+  .proj{max-width:calc(150px*var(--u))}
+  .tools{flex:1 1 100%;order:9;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+  .tools::-webkit-scrollbar{display:none}
+  .tools>*{flex:0 0 auto}
+  .side-panel{top:0;width:min(calc(340px*var(--u)),100vw);z-index:60}
+  .bg-pop{top:auto;bottom:0;left:0;right:0;width:auto;max-height:72vh;border-radius:calc(16px*var(--u)) calc(16px*var(--u)) 0 0}
+  .mod-bar button{padding:0 calc(9px*var(--u))}
+}
 /* v2.6: selection, duplicate drop target, export menu */
 .card.selected,.card.selected:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 11%,var(--cd));box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 45%,transparent)}
 .add-card.dup-over{background:color-mix(in srgb,var(--col-color) 16%,transparent);color:var(--col-color);border-style:solid;border-color:var(--col-color)}
@@ -417,7 +463,7 @@ body.drag-card .add-card .ac-t,body.drag-card .add-card .i:not(.ac-d){display:no
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></symbol><symbol id="i-redo" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></symbol><symbol id="i-history" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a1.6 1.6 0 0 0 1.6 1.5h6.8A1.6 1.6 0 0 0 17 19l1-12M9 7V4.5h6V7"/></symbol><symbol id="i-broom" viewBox="0 0 24 24"><path d="M19.5 4.5 12.5 11.5"/><path d="M9.5 11.5l3 3-3 5c-2.2.3-4.4-.3-5.5-1.2 1.6-.9 2.6-2.3 3.3-4.3z"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M9 4h6l-1 5 3 3v1.5H7V12l3-3z"/><path d="M12 13.5V20"/></symbol><symbol id="i-pin2" viewBox="0 0 24 24"><g transform="translate(-1.44 3.3) scale(.72)"><path d="M9 4h6l-1 5 3 3v1.5H7V12l3-3z"/><path d="M12 13.5V20"/></g><g transform="translate(8.16 3.3) scale(.72)"><path d="M9 4h6l-1 5 3 3v1.5H7V12l3-3z"/><path d="M12 13.5V20"/></g></symbol><symbol id="i-view-v" viewBox="0 0 24 24"><rect x="4" y="4.5" width="16" height="4" rx="1.4"/><rect x="4" y="10" width="16" height="4" rx="1.4"/><rect x="4" y="15.5" width="16" height="4" rx="1.4"/></symbol><symbol id="i-view-h" viewBox="0 0 24 24"><rect x="4" y="4" width="4" height="16" rx="1.4"/><rect x="10" y="4" width="4" height="16" rx="1.4"/><rect x="16" y="4" width="4" height="16" rx="1.4"/></symbol><symbol id="i-contrast" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor"/></symbol><symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-4.5 4 3.5 3-2.5 4 3.5"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-restore" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4.5v4h4"/></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M7 3.5h7l4 4V19a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5z"/><path d="M14 3.5V8h4"/></symbol><symbol id="i-inbox" viewBox="0 0 24 24"><path d="M4 13l2.5-7.5h11L20 13v5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18z"/><path d="M4 13h4.5l1 2.5h5l1-2.5H20"/></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V5M7.5 9.5 12 5l4.5 4.5M5 19h14"/></symbol><symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol><symbol id="i-shrink" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></symbol><symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><path d="M12.2 2h-.4a2 2 0 0 0-2 2v.2a2 2 0 0 1-1 1.7l-.4.2a2 2 0 0 1-2 0l-.2-.1a2 2 0 0 0-2.7.7l-.2.4a2 2 0 0 0 .7 2.7l.2.1a2 2 0 0 1 1 1.7v.5a2 2 0 0 1-1 1.7l-.2.1a2 2 0 0 0-.7 2.7l.2.4a2 2 0 0 0 2.7.7l.2-.1a2 2 0 0 1 2 0l.4.2a2 2 0 0 1 1 1.7V20a2 2 0 0 0 2 2h.4a2 2 0 0 0 2-2v-.2a2 2 0 0 1 1-1.7l.4-.2a2 2 0 0 1 2 0l.2.1a2 2 0 0 0 2.7-.7l.2-.4a2 2 0 0 0-.7-2.7l-.2-.1a2 2 0 0 1-1-1.7v-.5a2 2 0 0 1 1-1.7l.2-.1a2 2 0 0 0 .7-2.7l-.2-.4a2 2 0 0 0-2.7-.7l-.2.1a2 2 0 0 1-2 0l-.4-.2a2 2 0 0 1-1-1.7V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect x="6" y="5" width="12" height="15.5" rx="2"/><path d="M9.5 5V4a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v1"/><path d="M9.5 11h5M9.5 14.5h5"/></symbol><symbol id="i-dup" viewBox="0 0 24 24"><rect x="4" y="8" width="11.5" height="12" rx="2"/><path d="M8.5 4h9A2.5 2.5 0 0 1 20 6.5V16"/><path d="M9.75 11.5v5M7.25 14h5"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14"/></symbol></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></symbol><symbol id="i-redo" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></symbol><symbol id="i-history" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a1.6 1.6 0 0 0 1.6 1.5h6.8A1.6 1.6 0 0 0 17 19l1-12M9 7V4.5h6V7"/></symbol><symbol id="i-broom" viewBox="0 0 24 24"><path d="M19.5 4.5 12.5 11.5"/><path d="M9.5 11.5l3 3-3 5c-2.2.3-4.4-.3-5.5-1.2 1.6-.9 2.6-2.3 3.3-4.3z"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M9 4h6l-1 5 3 3v1.5H7V12l3-3z"/><path d="M12 13.5V20"/></symbol><symbol id="i-pin2" viewBox="0 0 24 24"><g transform="translate(-1.44 3.3) scale(.72)"><path d="M9 4h6l-1 5 3 3v1.5H7V12l3-3z"/><path d="M12 13.5V20"/></g><g transform="translate(8.16 3.3) scale(.72)"><path d="M9 4h6l-1 5 3 3v1.5H7V12l3-3z"/><path d="M12 13.5V20"/></g></symbol><symbol id="i-view-v" viewBox="0 0 24 24"><rect x="4" y="4.5" width="16" height="4" rx="1.4"/><rect x="4" y="10" width="16" height="4" rx="1.4"/><rect x="4" y="15.5" width="16" height="4" rx="1.4"/></symbol><symbol id="i-view-h" viewBox="0 0 24 24"><rect x="4" y="4" width="4" height="16" rx="1.4"/><rect x="10" y="4" width="4" height="16" rx="1.4"/><rect x="16" y="4" width="4" height="16" rx="1.4"/></symbol><symbol id="i-contrast" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor"/></symbol><symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-4.5 4 3.5 3-2.5 4 3.5"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-restore" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4.5v4h4"/></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M7 3.5h7l4 4V19a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5z"/><path d="M14 3.5V8h4"/></symbol><symbol id="i-inbox" viewBox="0 0 24 24"><path d="M4 13l2.5-7.5h11L20 13v5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18z"/><path d="M4 13h4.5l1 2.5h5l1-2.5H20"/></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V5M7.5 9.5 12 5l4.5 4.5M5 19h14"/></symbol><symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol><symbol id="i-shrink" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></symbol><symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><path d="M12.2 2h-.4a2 2 0 0 0-2 2v.2a2 2 0 0 1-1 1.7l-.4.2a2 2 0 0 1-2 0l-.2-.1a2 2 0 0 0-2.7.7l-.2.4a2 2 0 0 0 .7 2.7l.2.1a2 2 0 0 1 1 1.7v.5a2 2 0 0 1-1 1.7l-.2.1a2 2 0 0 0-.7 2.7l.2.4a2 2 0 0 0 2.7.7l.2-.1a2 2 0 0 1 2 0l.4.2a2 2 0 0 1 1 1.7V20a2 2 0 0 0 2 2h.4a2 2 0 0 0 2-2v-.2a2 2 0 0 1 1-1.7l.4-.2a2 2 0 0 1 2 0l.2.1a2 2 0 0 0 2.7-.7l.2-.4a2 2 0 0 0-.7-2.7l-.2-.1a2 2 0 0 1-1-1.7v-.5a2 2 0 0 1 1-1.7l.2-.1a2 2 0 0 0 .7-2.7l-.2-.4a2 2 0 0 0-2.7-.7l-.2.1a2 2 0 0 1-2 0l-.4-.2a2 2 0 0 1-1-1.7V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-split" viewBox="0 0 24 24"><circle cx="6" cy="6.5" r="2.3"/><circle cx="6" cy="17.5" r="2.3"/><path d="M8 8l12 9M8 16l12-9"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect x="6" y="5" width="12" height="15.5" rx="2"/><path d="M9.5 5V4a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v1"/><path d="M9.5 11h5M9.5 14.5h5"/></symbol><symbol id="i-dup" viewBox="0 0 24 24"><rect x="4" y="8" width="11.5" height="12" rx="2"/><path d="M8.5 4h9A2.5 2.5 0 0 1 20 6.5V16"/><path d="M9.75 11.5v5M7.25 14h5"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14"/></symbol></defs></svg>
 <div class="bg-layer" id="bgLayer"><div class="bg-img" id="bgImg"></div></div>
 <div class="app">
 
@@ -510,7 +556,7 @@ body.drag-card .add-card .ac-t,body.drag-card .add-card .i:not(.ac-d){display:no
     <h3 class="sub">Палитра</h3><div class="chips" id="palList"></div>
     <h3 class="sub">Фон</h3><div class="chips" id="bgpList"></div>
     <h3 class="sub">Оформление колонок</h3><div class="chips" id="csList"></div>
-    <div class="app-ver" id="appVer">v2.7</div>
+    <div class="app-ver" id="appVer">v2.8</div>
   </div>
 
   <div class="modal" id="modal">
@@ -520,6 +566,13 @@ body.drag-card .add-card .ac-t,body.drag-card .add-card .i:not(.ac-d){display:no
       <input id="modalInput" type="text" autocomplete="off" spellcheck="false">
       <div class="modal-actions"><button class="btn" id="modalCancel">Отмена</button><button class="btn primary" id="modalOk">OK</button></div>
     </div>
+  </div>
+
+  <div class="mod-bar" id="modBar" hidden>
+    <button data-m="shift" id="mbShift">Выделять</button>
+    <button data-m="ctrl" id="mbCtrl">Слить</button>
+    <button data-m="alt" id="mbAlt">Склеить</button>
+    <button id="mbPaste">Вставить</button>
   </div>
 
   <div class="toasts" id="toasts"></div>
@@ -548,6 +601,18 @@ const EMBED = (function(){
   }catch(_){ return null; }
 })();
 const KEY_SFX = EMBED ? '.' + EMBED.id : '';
+/* Android / touch screens: ?touch=1 or ?touch=0 in the address forces the mode */
+const IS_ANDROID = /Android/i.test(navigator.userAgent || '');
+const TOUCH_UI = (function(){
+  try{
+    const q = new URLSearchParams(location.search).get('touch');
+    if(q === '1') return true;
+    if(q === '0') return false;
+    return IS_ANDROID || (window.matchMedia && matchMedia('(hover: none) and (pointer: coarse)').matches);
+  }catch(_){ return IS_ANDROID; }
+})();
+if(TOUCH_UI) document.documentElement.dataset.touch = '1';
+if(IS_ANDROID) document.documentElement.dataset.platform = 'android';
 const $ = id => document.getElementById(id);
 const board       = $('board');
 const pinnedArea  = $('pinnedArea');
@@ -587,8 +652,11 @@ let justDragged = false;
 let searchQuery = '';
 const newCards = new Set();
 const selected = new Set();   /* ids of the cards selected with Shift (not saved) */
+/* on-screen Shift / Ctrl / Alt for touch screens */
+const vmods = { shift:false, alt:false, ctrl:false };
 function refreshSelection(){
   document.querySelectorAll('.card').forEach(el => el.classList.toggle('selected', selected.has(el.dataset.id)));
+  updateModBar();
 }
 function clearSelection(){
   if(!selected.size) return;
@@ -1277,6 +1345,14 @@ function buildCard(col, card, opts){
   actions.className = 'card-actions';
 
   if(!isTrash){
+    const splitBtn = document.createElement('button');
+    splitBtn.className = 'mini split';
+    splitBtn.innerHTML = icon('split');
+    splitBtn.title = 'Вынести выделенный текст в новую карточку (Alt + X)';
+    splitBtn.addEventListener('mousedown', ev => ev.preventDefault());   /* keeps the text selection */
+    splitBtn.addEventListener('click', ev => { ev.stopPropagation(); splitSelection(text); });
+    actions.appendChild(splitBtn);
+
     const pin = document.createElement('button');
     pin.className = 'mini' + (card.pinned ? ' active' : '');
     pin.innerHTML = icon('pin');
@@ -2647,7 +2723,7 @@ async function openFile(){
   } else {
     const inp = document.createElement('input');
     inp.type = 'file';
-    inp.accept = '.noemcards,.json,application/json';
+    inp.accept = TOUCH_UI ? '' : '.noemcards,.json,application/json';
     inp.addEventListener('change', async () => {
       const f = inp.files && inp.files[0];
       if(!f) return;
@@ -2869,7 +2945,7 @@ applyRail();
 /* ---- view mode: horizontal board / vertical one-page document (per device) ---- */
 const VIEW_KEY = 'noemcards.view';
 let viewV = false;
-try{ viewV = localStorage.getItem(VIEW_KEY) === 'v'; }catch(_){}
+try{ const sv = localStorage.getItem(VIEW_KEY); viewV = sv ? sv === 'v' : (TOUCH_UI && Math.min(innerWidth, innerHeight) < 700); }catch(_){}
 /* vertical view: the border between the pinned and the ordinary part can be dragged; double click returns the automatic height */
 const VSPLIT_KEY = 'noemcards.vsplit';
 let vSplit = null;
@@ -3439,12 +3515,12 @@ document.addEventListener('click', e => {
   if(cardEl){
     const textEl = cardEl.querySelector('.card-text');
     if(t.closest('button') || (textEl && textEl.isContentEditable)) return;
-    if(e.altKey && !e.shiftKey){
+    if(e.altKey && !e.shiftKey && !vmods.shift){
       e.preventDefault(); e.stopPropagation();
       copyCardText(cardEl.dataset.id);
       return;
     }
-    if(e.shiftKey && !e.altKey && cardEl.closest('.column')){
+    if((e.shiftKey || vmods.shift) && !e.altKey && cardEl.closest('.column')){
       e.preventDefault(); e.stopPropagation();
       const id = cardEl.dataset.id;
       if(selected.has(id)) selected.delete(id); else selected.add(id);
@@ -3453,32 +3529,29 @@ document.addEventListener('click', e => {
     }
     return;
   }
+  if(t.closest('.mod-bar')) return;
   clearSelection();
 }, true);
 document.addEventListener('keydown', e => {
   if(e.key === 'Escape' && selected.size && !isTextField(e.target) && !modal.classList.contains('open')) clearSelection();
 });
 
-/* ---- Alt+X while editing a card: the selected text is cut out into a new card right after it ---- */
-document.addEventListener('keydown', e => {
-  if(!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || hotKey(e) !== 'x') return;
-  const textEl = e.target instanceof Element ? e.target.closest('.card-text') : null;
-  if(!textEl || !textEl.isContentEditable) return;
-  const cardEl = textEl.closest('.card');
+/* ---- Alt+X (or the scissors button) while editing a card: the selected text is cut out into a new card right after it ---- */
+function splitSelection(textEl){
+  const cardEl = textEl && textEl.closest('.card');
   const sel = window.getSelection();
-  if(!cardEl || !sel || !sel.rangeCount || sel.isCollapsed) return;
+  if(!cardEl || !textEl.isContentEditable || !sel || !sel.rangeCount || sel.isCollapsed) return false;
   const range = sel.getRangeAt(0);
-  if(!textEl.contains(range.startContainer) || !textEl.contains(range.endContainer)) return;
-  e.preventDefault();
+  if(!textEl.contains(range.startContainer) || !textEl.contains(range.endContainer)) return false;
   const pre = range.cloneRange();
   pre.selectNodeContents(textEl);
   pre.setEnd(range.startContainer, range.startOffset);
   const start = pre.toString().length;
   const full = textEl.textContent;
   const moved = full.slice(start, start + range.toString().length);
-  if(!moved.trim()) return;
+  if(!moved.trim()) return false;
   const t = findCard(cardEl.dataset.id);
-  if(!t || !t.col) return;
+  if(!t || !t.col) return false;
   const col = t.col, orig = t.card, idx = col.cards.indexOf(orig);
   textEl.textContent = full.slice(0, start) + full.slice(start + moved.length);
   textEl.blur();                       /* finishes editing: the rest of the text is saved to the card */
@@ -3486,6 +3559,25 @@ document.addEventListener('keydown', e => {
   col.cards.splice(pos, 0, { id: uid(), text: moved.trim(), done: false, pinned: false });
   commit('Текст вынесен в новую карточку', null, true);
   toast('Выделенный текст вынесен в новую карточку');
+  return true;
+}
+document.addEventListener('keydown', e => {
+  if(!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || hotKey(e) !== 'x') return;
+  const textEl = e.target instanceof Element ? e.target.closest('.card-text') : null;
+  if(textEl && splitSelection(textEl)) e.preventDefault();
+});
+/* the scissors button appears on a card only while some of its text is selected */
+document.addEventListener('selectionchange', () => {
+  const sel = window.getSelection();
+  let host = null;
+  if(sel && sel.rangeCount && !sel.isCollapsed){
+    const n = sel.anchorNode;
+    const el = n && (n.nodeType === 1 ? n : n.parentElement);
+    const te = el && el.closest ? el.closest('.card-text') : null;
+    if(te && te.isContentEditable) host = te.closest('.card');
+  }
+  document.querySelectorAll('.card.has-sel').forEach(c => { if(c !== host) c.classList.remove('has-sel'); });
+  if(host) host.classList.add('has-sel');
 });
 
 /* ---- EXPORT ---- */
@@ -3764,6 +3856,164 @@ btnExport.addEventListener('click', e => {
   document.addEventListener('click', onExpDocClick, true);
   document.addEventListener('keydown', onExpKey, true);
 });
+
+/* ============================================================
+   v2.8: ANDROID / TOUCH
+   ============================================================ */
+function updateModBar(){
+  const bar = $('modBar');
+  if(!bar) return;
+  bar.hidden = !TOUCH_UI;
+  const set = (id, on, label) => { const b = $(id); if(!b) return; b.classList.toggle('on', on); if(label) b.textContent = label; };
+  set('mbShift', vmods.shift, vmods.shift && selected.size ? 'Выделено: ' + selected.size : 'Выделять');
+  set('mbCtrl', vmods.ctrl);
+  set('mbAlt', vmods.alt);
+}
+const MOD_HINT = {
+  shift: ['Режим выделения: касайтесь карточек. Долгое нажатие на выделенную тянет все сразу', 'Режим выделения выключен'],
+  ctrl:  ['Слияние: перетащите карточку на другую карточку (или колонку на колонку)', 'Слияние выключено'],
+  alt:   ['Склейка: перетащите колонку под другую колонку', 'Склейка выключена']
+};
+if(TOUCH_UI){
+  $('modBar').addEventListener('click', e => {
+    const b = e.target.closest('button[data-m]');
+    if(!b) return;
+    const k = b.dataset.m;
+    vmods[k] = !vmods[k];
+    updateModBar();
+    toast(MOD_HINT[k][vmods[k] ? 0 : 1]);
+  });
+  $('mbPaste').addEventListener('click', async () => {
+    let text = '';
+    try{ text = await navigator.clipboard.readText(); }
+    catch(_){ toast('Нет доступа к буферу обмена. Вставляйте текст прямо в карточке', true); return; }
+    text = String(text || '').replace(/\r\n?/g, '\n').trim();
+    if(!text){ toast('Буфер обмена пуст', true); return; }
+    const groupCol = g => g ? (state.columns.find(c => c.gid === g.id && c.id === g.active) || state.columns.find(c => c.gid === g.id)) : null;
+    const lastSel = [...selected].map(id => findCard(id)).filter(f => f && f.col).pop();
+    const col = (lastSel && lastSel.col) || state.columns.find(c => c.pinned && c.pin2 && !c.gid) || groupCol(state.groups.find(g => g.pinned && g.pin2)) || null;
+    const card = { id: uid(), text, done:false, pinned:false };
+    if(col) col.cards.unshift(card);
+    else state.columns.push({ id: uid(), title:'Новая колонка', color: PALETTE[state.columns.length % PALETTE.length], pinned:false, cards:[card] });
+    commit('Карточка из буфера', null, true);
+    toast('Карточка добавлена');
+  });
+  /* the long press must not open the system menu */
+  document.addEventListener('contextmenu', e => { if(!isEditableTarget(e.target)) e.preventDefault(); });
+}
+updateModBar();
+
+/* Touch drag & drop. The page logic listens to HTML5 drag events, which Android does not fire for a finger,
+   so a long press (about 0.4 s) on a draggable element plays the same events itself. */
+let lastPtr = 'mouse';
+document.addEventListener('pointerdown', e => { lastPtr = e.pointerType || 'mouse'; }, true);
+document.addEventListener('dragstart', e => {
+  if(TOUCH_UI && e.isTrusted && lastPtr !== 'mouse'){ e.preventDefault(); e.stopImmediatePropagation(); }
+}, true);
+
+let td = null;
+function fireDnd(type, target, x, y){
+  const ev = new Event(type, { bubbles:true, cancelable:true });
+  Object.defineProperties(ev, {
+    dataTransfer: { value: td && td.dt },
+    clientX: { value: x }, clientY: { value: y },
+    ctrlKey: { value: vmods.ctrl }, metaKey: { value: false },
+    altKey: { value: vmods.alt }, shiftKey: { value: false }
+  });
+  target.dispatchEvent(ev);
+  return ev;
+}
+function tdMoveGhost(){
+  if(!td || !td.ghost) return;
+  td.ghost.style.transform = 'translate(' + (td.x - td.gdx) + 'px,' + (td.y - td.gdy) + 'px)';
+}
+function tdOver(){
+  if(!td || !td.active) return;
+  const under = document.elementFromPoint(td.x, td.y) || document.body;
+  fireDnd('dragover', under, td.x, td.y);
+}
+function tdFinish(){
+  if(!td) return;
+  clearTimeout(td.timer);
+  clearInterval(td.iv);
+  if(td.ghost) td.ghost.remove();
+  document.body.classList.remove('touch-dragging');
+  td = null;
+  if(vmods.ctrl || vmods.alt){ vmods.ctrl = false; vmods.alt = false; updateModBar(); }
+}
+function tdStart(){
+  if(!td || td.active) return;
+  td.active = true;
+  td.dt = { effectAllowed:'', dropEffect:'', types:[], setData(){}, getData(){ return ''; }, setDragImage(){} };
+  fireDnd('dragstart', td.el, td.x, td.y);
+  if(!dragState){ td.active = false; tdFinish(); return; }   /* the page refused to drag this element */
+  const g = td.el.cloneNode(true);
+  g.classList.remove('dragging', 'drag-keep', 'selected', 'enter');
+  ['data-flip', 'data-id', 'id'].forEach(a => g.removeAttribute(a));
+  g.draggable = false;
+  g.classList.add('touch-ghost');
+  const r = td.el.getBoundingClientRect();
+  g.style.width = Math.min(r.width, innerWidth - 24) + 'px';
+  if(dragState.multi){
+    const b = document.createElement('span');
+    b.className = 'drag-badge';
+    b.textContent = String(dragState.ids.length);
+    g.appendChild(b);
+  }
+  document.body.appendChild(g);
+  td.ghost = g;
+  td.gdx = Math.min(40, r.width / 2);
+  td.gdy = 20;
+  tdMoveGhost();
+  document.body.classList.add('touch-dragging');
+  try{ if(navigator.vibrate) navigator.vibrate(25); }catch(_){}
+  td.iv = setInterval(tdOver, 120);   /* keeps the drop position fresh while the list auto-scrolls under a still finger */
+  tdOver();
+}
+const tdTouch = (e, list) => td ? [...list].find(t => t.identifier === td.id) : null;
+if(TOUCH_UI){
+  document.addEventListener('touchstart', e => {
+    if(td){
+      if(td.active) return;
+      clearTimeout(td.timer); td = null;
+    }
+    if(e.touches.length !== 1) return;
+    const t = e.target instanceof Element ? e.target : null;
+    const el = t && t.closest('[draggable="true"]');
+    if(!el || t.closest('button,input,textarea,select,[contenteditable="true"],.rail,.pin-sep')) return;
+    const p = e.touches[0];
+    td = { el, id: p.identifier, x: p.clientX, y: p.clientY, x0: p.clientX, y0: p.clientY, active: false, timer: setTimeout(tdStart, 380) };
+  }, { passive: true });
+  document.addEventListener('touchmove', e => {
+    if(!td) return;
+    const p = tdTouch(e, e.touches);
+    if(!p) return;
+    td.x = p.clientX; td.y = p.clientY;
+    if(!td.active){
+      if(Math.hypot(td.x - td.x0, td.y - td.y0) > 10){ clearTimeout(td.timer); td = null; }   /* it is a scroll, not a drag */
+      return;
+    }
+    e.preventDefault();
+    tdMoveGhost();
+    if(!td.raf) td.raf = requestAnimationFrame(() => { if(td){ td.raf = 0; tdOver(); } });
+  }, { passive: false });
+  document.addEventListener('touchend', e => {
+    if(!td) return;
+    if(!tdTouch(e, e.changedTouches)) return;
+    if(!td.active){ clearTimeout(td.timer); td = null; return; }
+    e.preventDefault();
+    const under = document.elementFromPoint(td.x, td.y) || document.body;
+    const x = td.x, y = td.y;
+    fireDnd('drop', under, x, y);
+    fireDnd('dragend', document.body, x, y);
+    tdFinish();
+  }, { passive: false });
+  document.addEventListener('touchcancel', e => {
+    if(!td) return;
+    if(td.active){ fireDnd('dragend', document.body, td.x, td.y); }
+    tdFinish();
+  });
+}
 
 /* ---------------- INIT ---------------- */
 (function init(){
