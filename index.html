@@ -137,7 +137,19 @@ body.drag-col .pinned-area.empty{display:flex}
 .add-column:hover{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 50%,transparent);background:color-mix(in srgb,var(--accent) 7%,transparent)}
 
 
-.app-ver{margin-top:calc(14px*var(--u));padding-top:calc(10px*var(--u));border-top:1px solid var(--border);font:600 calc(10.5px*var(--u)) var(--mono);letter-spacing:.12em;color:var(--muted);text-align:right;user-select:text}
+.app-ver{font:600 calc(10.5px*var(--u)) var(--mono);letter-spacing:.12em;color:var(--muted);text-align:right;user-select:text}
+.set-head{display:flex;align-items:baseline;justify-content:space-between;gap:calc(10px*var(--u))}
+.save-note{margin:0;font:500 calc(11px*var(--u))/1.5 var(--sans);color:var(--muted)}
+.save-state{margin:0;font:600 calc(11px*var(--u))/1.45 var(--mono);letter-spacing:.04em;color:var(--text);word-break:break-word}
+.save-pop{position:fixed;z-index:310;max-width:calc(300px*var(--u));padding:calc(9px*var(--u)) calc(14px*var(--u));background:var(--panel);border:1px solid var(--border);border-left:calc(3px*var(--u)) solid var(--accent);border-radius:calc(12px*var(--u));font:600 calc(11.5px*var(--u)) var(--mono);letter-spacing:.03em;box-shadow:var(--shadow-lg);pointer-events:none;animation:fadeIn .25s ease}
+.save-pop.err{border-left-color:var(--danger)}
+.save-pop.out{animation:none;opacity:0;transition:opacity .3s}
+.pick-list{display:flex;flex-direction:column;gap:calc(6px*var(--u));max-height:calc(300px*var(--u));overflow-y:auto}
+.pick-item{display:flex;flex-direction:column;align-items:flex-start;gap:calc(3px*var(--u));padding:calc(10px*var(--u)) calc(12px*var(--u));border:1px solid var(--border);background:var(--bg);border-radius:calc(11px*var(--u));cursor:pointer;text-align:left;transition:border-color .2s,background .2s}
+.pick-item:hover,.pick-item:focus-visible{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--bg));outline:none}
+.pick-item b{font:700 calc(12.5px*var(--u)) var(--sans);word-break:break-word}
+.pick-item span{font:500 calc(10.5px*var(--u)) var(--mono);letter-spacing:.04em;color:var(--muted)}
+
 
 /* ---- folders: glued columns (Alt) ---- */
 .group{--col-color:var(--accent);flex:0 0 calc(288px*var(--u)*var(--cw,1));width:calc(288px*var(--u)*var(--cw,1));height:100%;display:flex;flex-direction:column;background:color-mix(in srgb,var(--col-color) 7%,var(--pn));border-radius:calc(18px*var(--u));border:1px solid color-mix(in srgb,var(--col-color) 45%,var(--border));box-shadow:var(--shadow);overflow:hidden;position:relative;transition:background .3s,border-color .3s}
@@ -548,7 +560,13 @@ html[data-touch] .toasts{left:12px;right:12px;bottom:auto;top:calc(70px*var(--u)
   </div>
 
   <div class="bg-pop" id="setPop">
-    <h3>Настройки</h3>
+    <div class="set-head"><h3>Настройки</h3><div class="app-ver" id="appVer">v2.9</div></div>
+    <h3 class="sub" style="margin-top:0">Сохранение</h3>
+    <p class="save-state" id="folderState"></p>
+    <div class="bg-row"><button class="btn" id="btnFolder">Подключить постоянную папку</button><button class="btn" id="btnFolderOff" hidden>Отключить</button></div>
+    <p class="save-note">Для синхронизации между устройствами можно использовать облачные сервисы, синхронизирующие папки. Например, Dropbox + Dropsync.</p>
+    <p class="save-note">Приложение не собирает и не хранит ваши данные, все файлы находятся на вашем компьютере. При очистке браузера очистится и автоматическое сохранение, будьте аккуратны.</p>
+    <h3 class="sub">Интерфейс</h3>
     <label class="sl"><span>Масштаб интерфейса</span><output id="uiScaleOut"></output><input type="range" id="uiScale" min="80" max="150" step="5"></label>
     <label class="sl"><span>Ширина колонок</span><output id="colWOut"></output><input type="range" id="colW" min="70" max="170" step="5"></label>
     <div class="bg-row"><button class="btn" id="btnUiReset">Сбросить</button></div>
@@ -556,7 +574,15 @@ html[data-touch] .toasts{left:12px;right:12px;bottom:auto;top:calc(70px*var(--u)
     <h3 class="sub">Палитра</h3><div class="chips" id="palList"></div>
     <h3 class="sub">Фон</h3><div class="chips" id="bgpList"></div>
     <h3 class="sub">Оформление колонок</h3><div class="chips" id="csList"></div>
-    <div class="app-ver" id="appVer">v2.8</div>
+  </div>
+
+  <div class="modal" id="pickModal">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="pickTitle">
+      <h3 id="pickTitle">Выберите проект</h3>
+      <p id="pickText"></p>
+      <div class="pick-list" id="pickList"></div>
+      <div class="modal-actions"><button class="btn" id="pickNew" hidden>Сохранить текущий сюда</button><button class="btn" id="pickCancel">Отмена</button></div>
+    </div>
   </div>
 
   <div class="modal" id="modal">
@@ -831,6 +857,29 @@ function toast(msg, err){
   t.textContent = msg;
   toasts.appendChild(t);
   setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 320); }, 2400);
+}
+
+/* save notice: pops up next to the Save / Save as button that was pressed */
+let savePopEl = null, savePopTimer = 0;
+function savePop(msg, err, anchorId){
+  if(savePopEl){ savePopEl.remove(); savePopEl = null; }
+  clearTimeout(savePopTimer);
+  const a = $(anchorId || 'btnSave');
+  if(!a){ toast(msg, err); return; }
+  const t = document.createElement('div');
+  t.className = 'save-pop' + (err ? ' err' : '');
+  t.textContent = msg;
+  t.style.visibility = 'hidden';
+  document.body.appendChild(t);
+  const r = a.getBoundingClientRect(), w = t.offsetWidth, m = 8;
+  t.style.left = Math.max(m, Math.min(r.left, innerWidth - w - m)) + 'px';
+  t.style.top = (r.bottom + 8) + 'px';
+  t.style.visibility = '';
+  savePopEl = t;
+  savePopTimer = setTimeout(() => {
+    t.classList.add('out');
+    setTimeout(() => { t.remove(); if(savePopEl === t) savePopEl = null; }, 320);
+  }, err ? 4200 : 2400);
 }
 
 /* ---------------- EDIT HELPERS ---------------- */
@@ -2576,6 +2625,7 @@ $('btnTheme').addEventListener('click', () => {
 const LS_KEY = 'noemcards.v1' + KEY_SFX;
 let saveTimer = null;
 function saveLocal(){
+  folderDirty = true;
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
     writeLocal();
@@ -2618,13 +2668,22 @@ function setFileName(name){
   currentFileName = name || null;
   fileNameEl.innerHTML = name ? icon('file') + esc(name) : '';
   fileNameEl.title = name || '';
+  if(typeof updateFolderUI === 'function' && typeof dirHandle !== 'undefined') updateFolderUI();
 }
 function safeFileBase(){
   return String(state.name || DEFAULT_NAME).replace(/[\\/:*?"<>|]+/g, '').trim() || 'noem-cards';
 }
-/* "Save": write to the known file; with no path yet it behaves like "Save as" */
+/* "Save": with a permanent folder connected it writes there; otherwise to the known file; with no path yet it behaves like "Save as" */
 async function saveSilent(){
-  if(fileHandle){
+  if(dirHandle){
+    try{
+      const name = await writeToFolder(false);
+      savePop('Сохранено → ' + name, false, 'btnSave');
+      saveLocal();
+    }catch(err){
+      savePop('Ошибка сохранения: ' + err.message, true, 'btnSave');
+    }
+  } else if(fileHandle){
     try{
       if(fileHandle.queryPermission){
         let perm = await fileHandle.queryPermission({ mode:'readwrite' });
@@ -2634,40 +2693,53 @@ async function saveSilent(){
       const w = await fileHandle.createWritable();
       await w.write(JSON.stringify(serialize(), null, 2));
       await w.close();
-      toast('Сохранено' + (fileHandle.name ? ' → ' + fileHandle.name : ''));
+      savePop('Сохранено' + (fileHandle.name ? ' → ' + fileHandle.name : ''), false, 'btnSave');
       saveLocal();
     }catch(err){
-      toast('Ошибка сохранения: ' + err.message, true);
+      savePop('Ошибка сохранения: ' + err.message, true, 'btnSave');
     }
   } else if(currentFileName && (!window.showSaveFilePicker || pickerBlocked)){
     /* browsers without a file picker can only download: reuse the known name */
     download(currentFileName, JSON.stringify(serialize(), null, 2));
-    toast('Файл скачан: ' + currentFileName);
+    savePop('Файл скачан: ' + currentFileName, false, 'btnSave');
     saveLocal();
   } else {
-    await saveAs();
+    await saveAs('btnSave');
   }
 }
-async function saveAs(){
+async function saveAs(anchorId){
+  anchorId = typeof anchorId === 'string' ? anchorId : 'btnSaveAs';
   const data = JSON.stringify(serialize(), null, 2);
   const suggested = safeFileBase() + '.noemcards';
   if(window.showSaveFilePicker && !pickerBlocked){
     try{
-      const handle = await window.showSaveFilePicker({
+      const opts = {
         suggestedName: suggested,
         types: [{ description: 'Noem cards', accept: { 'application/json': ['.noemcards', '.json'] } }]
-      });
+      };
+      if(dirHandle) opts.startIn = dirHandle;
+      let handle;
+      try{ handle = await window.showSaveFilePicker(opts); }
+      catch(e){ if(e.name === 'TypeError' && opts.startIn){ delete opts.startIn; handle = await window.showSaveFilePicker(opts); } else throw e; }
       fileHandle = handle;
       setFileName(handle.name);
+      const sig = sigNow();
       const w = await handle.createWritable();
       await w.write(data);
       await w.close();
-      toast('Сохранено → ' + handle.name);
+      /* a file saved inside the permanent folder becomes that folder's current project file */
+      if(dirHandle){
+        try{
+          const rel = await dirHandle.resolve(handle);
+          if(rel && rel.length === 1){ folderFileName = handle.name; folderReady = true; folderSig = sig; folderDirty = false; }
+        }catch(_){}
+      }
+      savePop('Сохранено → ' + handle.name, false, anchorId);
       saveLocal();
       return;
     }catch(err){
       if(err.name === 'AbortError') return;
-      if(err.name !== 'SecurityError'){ toast('Ошибка: ' + err.message, true); return; }
+      if(err.name !== 'SecurityError'){ savePop('Ошибка: ' + err.message, true, anchorId); return; }
       pickerBlocked = true;
     }
   }
@@ -2677,7 +2749,7 @@ async function saveAs(){
   fileHandle = null;
   download(finalName, data);
   setFileName(finalName);
-  toast('Файл скачан: ' + finalName);
+  savePop('Файл скачан: ' + finalName, false, anchorId);
   saveLocal();
 }
 function download(name, content){
@@ -2694,6 +2766,7 @@ function applyLoaded(text, name){
   catch(err){ toast('Не удалось прочитать файл: невалидный JSON', true); return; }
   try{ state = normalize(data); }
   catch(err){ toast('Не удалось открыть: ' + err.message, true); return; }
+  folderFileName = null; folderReady = false;
   organizeColumns();
   applyBg();
   applyTheme(state.theme);
@@ -2733,10 +2806,214 @@ async function openFile(){
     inp.click();
   }
 }
-$('btnSave').addEventListener('click', saveSilent);
-$('btnSaveAs').addEventListener('click', saveAs);
+$('btnSave').addEventListener('click', () => saveSilent());
+$('btnSaveAs').addEventListener('click', () => saveAs('btnSaveAs'));
 $('btnOpen').addEventListener('click', openFile);
 $('btnNew').addEventListener('click', () => newProject());
+
+/* ---------------- PERMANENT FOLDER (v2.9) ---------------- */
+/* a local folder chosen in settings: the project is loaded from it at start, saved to it quietly every ~20 s and by «Сохранить» */
+let dirHandle = null, folderFileName = null, folderReady = false, folderDirty = false, folderSig = null, folderBusy = false, folderErrShown = false;
+const FS_DB = 'noemcards.fs' + KEY_SFX;
+function idbOpen(){
+  return new Promise((res, rej) => {
+    const r = indexedDB.open(FS_DB, 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('h');
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+async function idbGet(k){
+  const db = await idbOpen();
+  return new Promise((res, rej) => { const q = db.transaction('h').objectStore('h').get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
+}
+async function idbSet(k, v){
+  const db = await idbOpen();
+  return new Promise((res, rej) => { const t = db.transaction('h', 'readwrite'); t.objectStore('h').put(v, k); t.oncomplete = () => res(); t.onerror = () => rej(t.error); });
+}
+async function idbDel(k){
+  const db = await idbOpen();
+  return new Promise((res, rej) => { const t = db.transaction('h', 'readwrite'); t.objectStore('h').delete(k); t.oncomplete = () => res(); t.onerror = () => rej(t.error); });
+}
+function sigNow(){ const o = serialize(); delete o.savedAt; return JSON.stringify(o); }
+async function dirPerm(request){
+  if(!dirHandle) return false;
+  try{
+    let p = await dirHandle.queryPermission({ mode:'readwrite' });
+    if(p === 'granted') return true;
+    if(!request) return false;
+    p = await dirHandle.requestPermission({ mode:'readwrite' });
+    return p === 'granted';
+  }catch(_){ return false; }
+}
+function updateFolderUI(){
+  const st = $('folderState'), b = $('btnFolder'), off = $('btnFolderOff');
+  if(!window.showDirectoryPicker){
+    st.textContent = 'Постоянная папка недоступна в этом браузере (нужен Chrome или Edge на компьютере).';
+    b.disabled = true; off.hidden = true;
+    return;
+  }
+  b.disabled = false;
+  if(dirHandle){
+    st.textContent = 'Папка: «' + dirHandle.name + '»' + (currentFileName ? ' · проект: ' + currentFileName : '');
+    b.textContent = 'Сменить папку';
+    off.hidden = false;
+  } else {
+    st.textContent = 'Папка не подключена. Проект хранится только в браузере.';
+    b.textContent = 'Подключить постоянную папку';
+    off.hidden = true;
+  }
+}
+async function listFolder(){
+  const out = [];
+  for await (const [name, h] of dirHandle.entries()){
+    if(h.kind !== 'file' || !/\.noemcards$/i.test(name)) continue;
+    let lm = 0, size = 0;
+    try{ const f = await h.getFile(); lm = f.lastModified; size = f.size; }catch(_){}
+    out.push({ name, lm, size });
+  }
+  out.sort((a, b) => b.lm - a.lm || a.name.localeCompare(b.name));
+  return out;
+}
+async function uniqueFolderName(base){
+  const have = new Set((await listFolder()).map(f => f.name.toLowerCase()));
+  let n = 1, name = base + '.noemcards';
+  while(have.has(name.toLowerCase())){ n++; name = base + ' (' + n + ').noemcards'; }
+  return name;
+}
+/* writes the project into the folder; silent = no permission prompt (autosave) */
+async function writeToFolder(silent){
+  if(!dirHandle) return false;
+  if(folderBusy) return false;
+  folderBusy = true;
+  try{
+    if(!await dirPerm(!silent)){
+      if(silent) return false;
+      throw new Error('нет доступа к папке');
+    }
+    let name = folderFileName;
+    if(!name) name = await uniqueFolderName(safeFileBase());
+    const fh = await dirHandle.getFileHandle(name, { create:true });
+    const sig = sigNow();
+    const w = await fh.createWritable();
+    await w.write(JSON.stringify(serialize(), null, 2));
+    await w.close();
+    folderFileName = name; folderReady = true; folderSig = sig; folderDirty = false; folderErrShown = false;
+    setFileName(name);
+    updateFolderUI();
+    return name;
+  } finally { folderBusy = false; }
+}
+async function loadFolderFile(name){
+  try{
+    const fh = await dirHandle.getFileHandle(name);
+    const file = await fh.getFile();
+    const prev = state;
+    applyLoaded(await file.text(), name);
+    if(state === prev) return false;
+    fileHandle = null;
+    folderFileName = name; folderReady = true; folderSig = sigNow(); folderDirty = false;
+    updateFolderUI();
+    return true;
+  }catch(err){
+    toast('Не удалось открыть из папки: ' + err.message, true);
+    return false;
+  }
+}
+/* project chooser; resolves to a file name, '\0new' (save the current project as a new file) or null */
+function pickProject(files, canSaveCurrent){
+  return new Promise(resolve => {
+    const m = $('pickModal'), list = $('pickList'), nb = $('pickNew'), cb = $('pickCancel');
+    $('pickText').textContent = 'В папке «' + dirHandle.name + '» несколько проектов. Какой открыть?';
+    if(!files.length || canSaveCurrent) $('pickText').textContent = 'В папке «' + dirHandle.name + '» уже есть проекты. Открыть один из них или сохранить текущий в эту папку?';
+    list.innerHTML = '';
+    files.forEach(f => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'pick-item';
+      const when = f.lm ? new Date(f.lm).toLocaleString() : '';
+      b.innerHTML = '<b>' + esc(f.name) + '</b><span>' + esc(when) + (f.size ? ' · ' + Math.max(1, Math.round(f.size / 1024)) + ' КБ' : '') + '</span>';
+      b.addEventListener('click', () => done(f.name));
+      list.appendChild(b);
+    });
+    nb.hidden = !canSaveCurrent;
+    cb.textContent = canSaveCurrent ? 'Отмена' : 'Остаться в текущем';
+    const prevFocus = document.activeElement;
+    function done(v){
+      m.classList.remove('open');
+      nb.removeEventListener('click', onNew); cb.removeEventListener('click', onCancel);
+      m.removeEventListener('mousedown', onBg); document.removeEventListener('keydown', onKey, true);
+      if(prevFocus && prevFocus.focus){ try{ prevFocus.focus(); }catch(_){} }
+      resolve(v);
+    }
+    const onNew = () => done('\0new'), onCancel = () => done(null);
+    const onBg = e => { if(e.target === m) done(null); };
+    const onKey = e => { if(e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); done(null); } };
+    nb.addEventListener('click', onNew); cb.addEventListener('click', onCancel);
+    m.addEventListener('mousedown', onBg); document.addEventListener('keydown', onKey, true);
+    m.classList.add('open');
+    setTimeout(() => { const f = list.querySelector('.pick-item'); if(f) f.focus(); }, 30);
+  });
+}
+async function openFromFolder(startup){
+  let files;
+  try{ files = await listFolder(); }
+  catch(err){ toast('Не удалось прочитать папку: ' + err.message, true); return; }
+  if(!files.length){
+    try{ const n = await writeToFolder(false); if(n) toast('Проект сохранён в папку: ' + n); }
+    catch(err){ toast('Ошибка сохранения: ' + err.message, true); }
+    return;
+  }
+  if(startup && files.length === 1){ await loadFolderFile(files[0].name); return; }
+  const pick = await pickProject(files, !startup);
+  if(pick === null) return;
+  if(pick === '\0new'){
+    try{ const n = await writeToFolder(false); if(n) toast('Проект сохранён в папку: ' + n); }
+    catch(err){ toast('Ошибка сохранения: ' + err.message, true); }
+    return;
+  }
+  await loadFolderFile(pick);
+}
+async function connectFolder(){
+  if(!window.showDirectoryPicker){ toast('Этот браузер не поддерживает постоянную папку. Нужен Chrome или Edge на компьютере', true); return; }
+  let h;
+  try{ h = await window.showDirectoryPicker({ id:'noemcards', mode:'readwrite' }); }
+  catch(err){ if(err.name !== 'AbortError') toast('Не удалось подключить папку: ' + err.message, true); return; }
+  dirHandle = h; folderFileName = null; folderReady = false;
+  try{ await idbSet('dir', h); }catch(_){ toast('Папку не удалось запомнить между запусками', true); }
+  updateFolderUI();
+  await openFromFolder(false);
+}
+async function disconnectFolder(){
+  dirHandle = null; folderFileName = null; folderReady = false;
+  try{ await idbDel('dir'); }catch(_){}
+  updateFolderUI();
+  toast('Постоянная папка отключена');
+}
+async function folderStartup(){
+  updateFolderUI();
+  if(!window.showDirectoryPicker) return;
+  try{ dirHandle = (await idbGet('dir')) || null; }catch(_){ dirHandle = null; }
+  updateFolderUI();
+  if(!dirHandle) return;
+  let ok = await dirPerm(false);
+  if(!ok){
+    const yes = await askModal({ title:'Постоянная папка', text:'Подтвердите доступ к папке «' + dirHandle.name + '», чтобы загрузить проект и включить автосохранение.', ok:'Разрешить', cancel:'Не сейчас' });
+    if(!yes) return;
+    ok = await dirPerm(true);
+  }
+  if(!ok){ toast('Нет доступа к папке', true); return; }
+  await openFromFolder(true);
+}
+async function folderTick(){
+  if(!dirHandle || !folderReady || !folderDirty || folderBusy) return;
+  if(sigNow() === folderSig){ folderDirty = false; return; }
+  try{ await writeToFolder(true); }
+  catch(err){ if(!folderErrShown){ folderErrShown = true; toast('Автосохранение в папку не удалось: ' + err.message, true); } }
+}
+setInterval(folderTick, 20000);
+document.addEventListener('visibilitychange', () => { if(document.hidden) folderTick(); });
+$('btnFolder').addEventListener('click', connectFolder);
+$('btnFolderOff').addEventListener('click', disconnectFolder);
 
 /* hotkeys: the physical key decides (so Ctrl+Z, Ctrl+Y, Ctrl+S, Ctrl+O work on the Russian layout too) */
 function hotKey(e){
@@ -2758,7 +3035,7 @@ document.addEventListener('keydown', e => {
   } else if(meta && k === 's'){
     if(isField) return;
     e.preventDefault();
-    if(e.shiftKey) saveAs(); else saveSilent();
+    if(e.shiftKey) saveAs('btnSaveAs'); else saveSilent();
   } else if(meta && k === 'o'){
     if(isField) return;
     e.preventDefault(); openFile();
@@ -3320,6 +3597,7 @@ async function newProject(){
   state.bg = null;
   organizeColumns();
   fileHandle = null;
+  folderFileName = null; folderReady = false;
   setFileName(null);
   newCards.clear();
   searchInput.value = ''; searchQuery = ''; searchWrap.classList.remove('has-value');
@@ -4035,6 +4313,7 @@ if(TOUCH_UI){
   render();
   updateHistoryUI();
   saveLocal();
+  folderStartup();
 })();
 </script>
 </body>
