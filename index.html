@@ -2,6 +2,8 @@
 <html lang="ru" data-theme="light">
 <head>
 <meta charset="utf-8">
+<!-- ВАЖНО (для будущих правок): при КАЖДОМ изменении этого файла обязательно обновляйте версию — константу APP_VERSION в скрипте
+     (она показывается в «Настройках») и имя файла (NoemCard_vX_Y.html). Не забывайте! -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&display=swap">
@@ -87,6 +89,9 @@ body.drag-col .pinned-area.empty{display:flex}
 @keyframes fadeIn{from{opacity:0;transform:translateY(calc(8px*var(--u))) scale(.98)}to{opacity:1;transform:none}}@keyframes phIn{from{opacity:0}to{opacity:1}}
 .col-header{display:flex;align-items:center;gap:calc(9px*var(--u));padding:calc(12px*var(--u)) calc(10px*var(--u)) calc(12px*var(--u)) calc(15px*var(--u));cursor:grab;user-select:none;flex:0 0 auto;background:var(--h-bg);color:var(--h-ink);transition:background .4s}.col-header .dot{background:var(--h-ink);box-shadow:0 0 0 calc(3px*var(--u)) color-mix(in srgb,var(--h-ink) 28%,transparent)}
 .col-header:active{cursor:grabbing}
+/* narrow columns (v3.1): the title takes the whole width, the buttons float in the top-right corner */
+html[data-narrow] .col-header{position:relative}
+html[data-narrow] .col-header .col-actions{position:absolute;top:calc(3px*var(--u));right:calc(3px*var(--u));z-index:2;padding:1px;border-radius:calc(8px*var(--u));background:var(--h-bg);-webkit-backdrop-filter:blur(calc(6px*var(--u)));backdrop-filter:blur(calc(6px*var(--u)));box-shadow:0 0 0 1px color-mix(in srgb,var(--h-ink) 20%,transparent),0 calc(2px*var(--u)) calc(8px*var(--u)) rgba(0,0,0,.2)}
 .dot{width:calc(8px*var(--u));height:calc(8px*var(--u));border-radius:50%;background:var(--col-color);flex:0 0 auto;box-shadow:0 0 0 calc(3px*var(--u)) color-mix(in srgb,var(--col-color) 20%,transparent);transition:box-shadow .25s}
 .col-header:hover .dot{box-shadow:0 0 0 calc(4.5px*var(--u)) color-mix(in srgb,var(--h-ink) 30%,transparent)}
 .unsorted-ico{display:flex;color:var(--h-ink)}
@@ -229,10 +234,7 @@ body.v-resizing,body.v-resizing *{cursor:row-resize!important;user-select:none!i
 :root[data-view=vertical] .column .cards{order:1;padding-top:calc(4px*var(--u));padding-bottom:calc(6px*var(--u))}
 :root[data-view=vertical] .column .add-card{order:2;margin:0 calc(10px*var(--u)) calc(10px*var(--u));padding:calc(7px*var(--u)) calc(12px*var(--u));border-color:color-mix(in srgb,var(--border) 70%,transparent)}
 :root[data-view=vertical] .column .col-header{order:0}
-:root[data-view=vertical] .card{padding-bottom:calc(10px*var(--u))}
 :root[data-view=vertical] .card:hover{transform:none}
-:root[data-view=vertical] .card-actions{top:50%;bottom:auto;right:calc(8px*var(--u));transform:translateY(-50%);padding:calc(2px*var(--u));border-radius:calc(8px*var(--u));background:var(--cd);box-shadow:0 0 0 1px var(--border)}
-:root[data-view=vertical] .card-actions .mini{height:calc(20px*var(--u))}
 :root[data-view=vertical] .group .g-body{gap:calc(10px*var(--u));padding:0 calc(10px*var(--u)) calc(10px*var(--u))}
 :root[data-view=vertical] .column.vfold>.col-header .fold-btn .i,:root[data-view=vertical] .group.vfold>.g-head .fold-btn .i{transform:rotate(-90deg)}
 :root[data-view=vertical] .column.vfold:not(.search-open) :is(.cards,.add-card){display:none}
@@ -263,8 +265,26 @@ body.v-resizing,body.v-resizing *{cursor:row-resize!important;user-select:none!i
 .drop-overlay .dz{display:flex;align-items:center;gap:calc(10px*var(--u));padding:calc(14px*var(--u)) calc(22px*var(--u));border-radius:calc(99px*var(--u));background:var(--panel);border:1px solid var(--border);box-shadow:var(--shadow);font:600 calc(12px*var(--u)) var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--accent)}
 .drop-overlay .dz .i{width:calc(18px*var(--u));height:calc(18px*var(--u))}
 
+/* hotkeys window (v3.1) */
+.hk-box{width:min(calc(600px*var(--u)),100%);max-height:calc(100vh - 40px*var(--u))}
+.hk-note{color:var(--muted);font-size:calc(12px*var(--u))!important}
+.hk-list{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:calc(4px*var(--u));padding-right:2px}
+.hk-sec{margin:calc(10px*var(--u)) 0 calc(2px*var(--u))!important}
+.hk-row{display:flex;align-items:center;gap:calc(8px*var(--u));padding:calc(5px*var(--u)) calc(6px*var(--u));border-radius:calc(10px*var(--u))}
+.hk-row:hover{background:color-mix(in srgb,var(--accent) 7%,transparent)}
+.hk-desc{flex:1;font-size:calc(12.5px*var(--u));line-height:1.4}
+.hk-key{flex:0 0 auto;min-width:calc(130px*var(--u));height:calc(30px*var(--u));padding:0 calc(10px*var(--u));border-radius:calc(8px*var(--u));border:1px solid var(--border);background:var(--bg);color:var(--text);font:600 calc(11.5px*var(--u)) var(--mono);cursor:pointer;transition:border-color .2s,box-shadow .2s}
+.hk-key:hover{border-color:color-mix(in srgb,var(--accent) 55%,transparent)}
+.hk-key.unset{color:var(--muted);font-weight:500}
+.hk-key.rec{border-color:var(--accent);color:var(--accent);box-shadow:0 0 0 calc(3px*var(--u)) color-mix(in srgb,var(--accent) 18%,transparent)}
+.hk-key.fixed{cursor:default;opacity:.75}
+.hk-key.fixed:hover{border-color:var(--border)}
+
 /* trash dock */
-.trash-dock{position:fixed;left:50%;bottom:calc(18px*var(--u));transform:translateX(-50%);z-index:55}
+.trash-dock{position:fixed;left:50%;bottom:calc(18px*var(--u));transform:translateX(-50%);z-index:55;display:flex;align-items:center;gap:calc(8px*var(--u))}
+.trash-btn.sq{padding:0;width:calc(40px*var(--u));justify-content:center}
+.side-panel.pos-top{bottom:calc(50% - 28px*var(--u))}
+.side-panel.pos-bot{top:calc(50% + 28px*var(--u))}
 .trash-btn{display:flex;align-items:center;gap:calc(9px*var(--u));height:calc(40px*var(--u));padding:0 calc(18px*var(--u));border-radius:calc(99px*var(--u));background:var(--pn);border:1px solid var(--border);box-shadow:var(--shadow);font:600 calc(11px*var(--u)) var(--mono);letter-spacing:.09em;text-transform:uppercase;cursor:pointer;transition:transform .25s var(--ease),border-color .2s,background .2s,color .2s,box-shadow .2s}
 .trash-btn:hover{border-color:color-mix(in srgb,var(--accent) 50%,transparent);color:var(--accent)}
 .trash-btn.over{transform:scale(1.08);border-color:var(--danger);background:color-mix(in srgb,var(--danger) 16%,var(--panel));color:var(--danger)}
@@ -273,7 +293,7 @@ body.v-resizing,body.v-resizing *{cursor:row-resize!important;user-select:none!i
 
 /* side panels */
 .side-panel{position:fixed;top:calc(56px*var(--u));right:0;bottom:0;width:calc(340px*var(--u));background:var(--pn);backdrop-filter:blur(calc(18px*var(--u)));-webkit-backdrop-filter:blur(calc(18px*var(--u)));border-left:1px solid var(--border);box-shadow:calc(-20px*var(--u)) 0 calc(50px*var(--u)) calc(-24px*var(--u)) rgba(50,40,110,.3);transform:translateX(105%);transition:transform .55s var(--ease),background .3s;z-index:54;display:flex;flex-direction:column;padding:calc(16px*var(--u))}
-.side-panel.open{transform:none}
+.side-panel.open{transform:none;transition:transform .55s var(--ease),background .3s,top .55s var(--ease),bottom .55s var(--ease)}
 .side-panel.over{background:color-mix(in srgb,var(--danger) 10%,var(--panel))}
 .panel-head{display:flex;align-items:center;gap:calc(6px*var(--u));margin-bottom:calc(12px*var(--u));flex:0 0 auto}
 .panel-head h2{font:700 calc(11.5px*var(--u)) var(--display);letter-spacing:.06em;margin:0;flex:1;display:flex;align-items:center;gap:calc(8px*var(--u));color:var(--accent)}
@@ -437,7 +457,7 @@ html[data-touch] .chip .card-actions{display:none}
 html[data-touch] .card-actions{opacity:1;pointer-events:auto}
 html[data-touch] .card-actions .mini,html[data-touch][data-view=vertical] .card-actions .mini{width:calc(34px*var(--u));height:calc(32px*var(--u))}
 html[data-touch] .card-actions .mini .i{width:calc(17px*var(--u));height:calc(17px*var(--u))}
-html[data-touch][data-view=vertical] .card{padding-bottom:calc(38px*var(--u))}
+html[data-touch] .card{padding-bottom:calc(38px*var(--u))}
 html[data-touch][data-view=vertical] .card-actions{top:auto;bottom:calc(3px*var(--u));right:calc(6px*var(--u));transform:none;padding:0;background:none;box-shadow:none}
 html[data-touch] .col-actions{opacity:1}
 html[data-touch] .col-header .mini{width:calc(34px*var(--u));height:calc(34px*var(--u))}
@@ -475,7 +495,7 @@ html[data-touch] .toasts{left:12px;right:12px;bottom:auto;top:calc(70px*var(--u)
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></symbol><symbol id="i-redo" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></symbol><symbol id="i-history" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a1.6 1.6 0 0 0 1.6 1.5h6.8A1.6 1.6 0 0 0 17 19l1-12M9 7V4.5h6V7"/></symbol><symbol id="i-broom" viewBox="0 0 24 24"><path d="M19.5 4.5 12.5 11.5"/><path d="M9.5 11.5l3 3-3 5c-2.2.3-4.4-.3-5.5-1.2 1.6-.9 2.6-2.3 3.3-4.3z"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M9 4h6l-1 5 3 3v1.5H7V12l3-3z"/><path d="M12 13.5V20"/></symbol><symbol id="i-pin2" viewBox="0 0 24 24"><g transform="translate(-1.44 3.3) scale(.72)"><path d="M9 4h6l-1 5 3 3v1.5H7V12l3-3z"/><path d="M12 13.5V20"/></g><g transform="translate(8.16 3.3) scale(.72)"><path d="M9 4h6l-1 5 3 3v1.5H7V12l3-3z"/><path d="M12 13.5V20"/></g></symbol><symbol id="i-view-v" viewBox="0 0 24 24"><rect x="4" y="4.5" width="16" height="4" rx="1.4"/><rect x="4" y="10" width="16" height="4" rx="1.4"/><rect x="4" y="15.5" width="16" height="4" rx="1.4"/></symbol><symbol id="i-view-h" viewBox="0 0 24 24"><rect x="4" y="4" width="4" height="16" rx="1.4"/><rect x="10" y="4" width="4" height="16" rx="1.4"/><rect x="16" y="4" width="4" height="16" rx="1.4"/></symbol><symbol id="i-contrast" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor"/></symbol><symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-4.5 4 3.5 3-2.5 4 3.5"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-restore" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4.5v4h4"/></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M7 3.5h7l4 4V19a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5z"/><path d="M14 3.5V8h4"/></symbol><symbol id="i-inbox" viewBox="0 0 24 24"><path d="M4 13l2.5-7.5h11L20 13v5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18z"/><path d="M4 13h4.5l1 2.5h5l1-2.5H20"/></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V5M7.5 9.5 12 5l4.5 4.5M5 19h14"/></symbol><symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol><symbol id="i-shrink" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></symbol><symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><path d="M12.2 2h-.4a2 2 0 0 0-2 2v.2a2 2 0 0 1-1 1.7l-.4.2a2 2 0 0 1-2 0l-.2-.1a2 2 0 0 0-2.7.7l-.2.4a2 2 0 0 0 .7 2.7l.2.1a2 2 0 0 1 1 1.7v.5a2 2 0 0 1-1 1.7l-.2.1a2 2 0 0 0-.7 2.7l.2.4a2 2 0 0 0 2.7.7l.2-.1a2 2 0 0 1 2 0l.4.2a2 2 0 0 1 1 1.7V20a2 2 0 0 0 2 2h.4a2 2 0 0 0 2-2v-.2a2 2 0 0 1 1-1.7l.4-.2a2 2 0 0 1 2 0l.2.1a2 2 0 0 0 2.7-.7l.2-.4a2 2 0 0 0-.7-2.7l-.2-.1a2 2 0 0 1-1-1.7v-.5a2 2 0 0 1 1-1.7l.2-.1a2 2 0 0 0 .7-2.7l-.2-.4a2 2 0 0 0-2.7-.7l-.2.1a2 2 0 0 1-2 0l-.4-.2a2 2 0 0 1-1-1.7V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-split" viewBox="0 0 24 24"><circle cx="6" cy="6.5" r="2.3"/><circle cx="6" cy="17.5" r="2.3"/><path d="M8 8l12 9M8 16l12-9"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect x="6" y="5" width="12" height="15.5" rx="2"/><path d="M9.5 5V4a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v1"/><path d="M9.5 11h5M9.5 14.5h5"/></symbol><symbol id="i-dup" viewBox="0 0 24 24"><rect x="4" y="8" width="11.5" height="12" rx="2"/><path d="M8.5 4h9A2.5 2.5 0 0 1 20 6.5V16"/><path d="M9.75 11.5v5M7.25 14h5"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14"/></symbol></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></symbol><symbol id="i-redo" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></symbol><symbol id="i-history" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a1.6 1.6 0 0 0 1.6 1.5h6.8A1.6 1.6 0 0 0 17 19l1-12M9 7V4.5h6V7"/></symbol><symbol id="i-broom" viewBox="0 0 24 24"><path d="M19.5 4.5 12.5 11.5"/><path d="M9.5 11.5l3 3-3 5c-2.2.3-4.4-.3-5.5-1.2 1.6-.9 2.6-2.3 3.3-4.3z"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M9 4h6l-1 5 3 3v1.5H7V12l3-3z"/><path d="M12 13.5V20"/></symbol><symbol id="i-pin2" viewBox="0 0 24 24"><g transform="translate(-1.44 3.3) scale(.72)"><path d="M9 4h6l-1 5 3 3v1.5H7V12l3-3z"/><path d="M12 13.5V20"/></g><g transform="translate(8.16 3.3) scale(.72)"><path d="M9 4h6l-1 5 3 3v1.5H7V12l3-3z"/><path d="M12 13.5V20"/></g></symbol><symbol id="i-view-v" viewBox="0 0 24 24"><rect x="4" y="4.5" width="16" height="4" rx="1.4"/><rect x="4" y="10" width="16" height="4" rx="1.4"/><rect x="4" y="15.5" width="16" height="4" rx="1.4"/></symbol><symbol id="i-view-h" viewBox="0 0 24 24"><rect x="4" y="4" width="4" height="16" rx="1.4"/><rect x="10" y="4" width="4" height="16" rx="1.4"/><rect x="16" y="4" width="4" height="16" rx="1.4"/></symbol><symbol id="i-contrast" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor"/></symbol><symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-4.5 4 3.5 3-2.5 4 3.5"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-restore" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4.5v4h4"/></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M7 3.5h7l4 4V19a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5z"/><path d="M14 3.5V8h4"/></symbol><symbol id="i-inbox" viewBox="0 0 24 24"><path d="M4 13l2.5-7.5h11L20 13v5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18z"/><path d="M4 13h4.5l1 2.5h5l1-2.5H20"/></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V5M7.5 9.5 12 5l4.5 4.5M5 19h14"/></symbol><symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol><symbol id="i-shrink" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></symbol><symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><path d="M12.2 2h-.4a2 2 0 0 0-2 2v.2a2 2 0 0 1-1 1.7l-.4.2a2 2 0 0 1-2 0l-.2-.1a2 2 0 0 0-2.7.7l-.2.4a2 2 0 0 0 .7 2.7l.2.1a2 2 0 0 1 1 1.7v.5a2 2 0 0 1-1 1.7l-.2.1a2 2 0 0 0-.7 2.7l.2.4a2 2 0 0 0 2.7.7l.2-.1a2 2 0 0 1 2 0l.4.2a2 2 0 0 1 1 1.7V20a2 2 0 0 0 2 2h.4a2 2 0 0 0 2-2v-.2a2 2 0 0 1 1-1.7l.4-.2a2 2 0 0 1 2 0l.2.1a2 2 0 0 0 2.7-.7l.2-.4a2 2 0 0 0-.7-2.7l-.2-.1a2 2 0 0 1-1-1.7v-.5a2 2 0 0 1 1-1.7l.2-.1a2 2 0 0 0 .7-2.7l-.2-.4a2 2 0 0 0-2.7-.7l-.2.1a2 2 0 0 1-2 0l-.4-.2a2 2 0 0 1-1-1.7V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-split" viewBox="0 0 24 24"><circle cx="6" cy="6.5" r="2.3"/><circle cx="6" cy="17.5" r="2.3"/><path d="M8 8l12 9M8 16l12-9"/></symbol><symbol id="i-archive" viewBox="0 0 24 24"><path d="M3.5 5h17v4.5h-17z"/><path d="M5 9.5V18a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 18V9.5"/><path d="M10 13.5h4"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect x="6" y="5" width="12" height="15.5" rx="2"/><path d="M9.5 5V4a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v1"/><path d="M9.5 11h5M9.5 14.5h5"/></symbol><symbol id="i-dup" viewBox="0 0 24 24"><rect x="4" y="8" width="11.5" height="12" rx="2"/><path d="M8.5 4h9A2.5 2.5 0 0 1 20 6.5V16"/><path d="M9.75 11.5v5M7.25 14h5"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14"/></symbol></defs></svg>
 <div class="bg-layer" id="bgLayer"><div class="bg-img" id="bgImg"></div></div>
 <div class="app">
 
@@ -522,8 +542,18 @@ html[data-touch] .toasts{left:12px;right:12px;bottom:auto;top:calc(70px*var(--u)
 
   <div class="drop-overlay" id="dropOverlay" aria-hidden="true"><div class="dz"><svg class="i" viewBox="0 0 24 24"><use href="#i-upload"/></svg><span id="dropLbl">Отпусти, чтобы открыть проект</span></div></div>
   <div class="trash-dock">
+    <button class="trash-btn sq" id="addColBtn" title="Новая колонка слева (Ctrl + клик — колонка там, где курсор)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-plus"/></svg></button>
+    <button class="trash-btn" id="archiveBtn"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-archive"/></svg><span>Архив</span><span class="badge" id="archiveCount">0</span></button>
     <button class="trash-btn" id="trashBtn"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-trash"/></svg><span>Корзина</span><span class="badge" id="trashCount">0</span></button>
   </div>
+
+  <aside class="side-panel" id="archivePanel">
+    <div class="panel-head">
+      <h2>Архив <span class="badge" id="archiveCount2">0</span></h2>
+      <button class="mini" id="btnCloseArchive" title="Закрыть"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="trash-list" id="archiveList"></div>
+  </aside>
 
   <aside class="side-panel" id="trashPanel">
     <div class="panel-head">
@@ -560,12 +590,14 @@ html[data-touch] .toasts{left:12px;right:12px;bottom:auto;top:calc(70px*var(--u)
   </div>
 
   <div class="bg-pop" id="setPop">
-    <div class="set-head"><h3>Настройки</h3><div class="app-ver" id="appVer">v2.9</div></div>
+    <div class="set-head"><h3>Настройки</h3><div class="app-ver" id="appVer"></div></div>
     <h3 class="sub" style="margin-top:0">Сохранение</h3>
     <p class="save-state" id="folderState"></p>
     <div class="bg-row"><button class="btn" id="btnFolder">Подключить постоянную папку</button><button class="btn" id="btnFolderOff" hidden>Отключить</button></div>
     <p class="save-note">Для синхронизации между устройствами можно использовать облачные сервисы, синхронизирующие папки. Например, Dropbox + Dropsync.</p>
     <p class="save-note">Приложение не собирает и не хранит ваши данные, все файлы находятся на вашем компьютере. При очистке браузера очистится и автоматическое сохранение, будьте аккуратны.</p>
+    <h3 class="sub">Горячие клавиши</h3>
+    <div class="bg-row"><button class="btn" id="btnHotkeys">Настроить…</button></div>
     <h3 class="sub">Интерфейс</h3>
     <label class="sl"><span>Масштаб интерфейса</span><output id="uiScaleOut"></output><input type="range" id="uiScale" min="80" max="150" step="5"></label>
     <label class="sl"><span>Ширина колонок</span><output id="colWOut"></output><input type="range" id="colW" min="70" max="170" step="5"></label>
@@ -574,6 +606,15 @@ html[data-touch] .toasts{left:12px;right:12px;bottom:auto;top:calc(70px*var(--u)
     <h3 class="sub">Палитра</h3><div class="chips" id="palList"></div>
     <h3 class="sub">Фон</h3><div class="chips" id="bgpList"></div>
     <h3 class="sub">Оформление колонок</h3><div class="chips" id="csList"></div>
+  </div>
+
+  <div class="modal" id="hkModal">
+    <div class="modal-box hk-box" role="dialog" aria-modal="true" aria-labelledby="hkTitle">
+      <h3 id="hkTitle">Горячие клавиши</h3>
+      <p class="hk-note">Нажмите на сочетание и введите новое. Esc — отмена, Backspace — снять клавишу. Для мыши зажмите нужные Ctrl / Alt / Shift и отпустите. Системные сочетания браузера (Ctrl+W, Ctrl+T и т.п.) перехватить нельзя.</p>
+      <div class="hk-list" id="hkList"></div>
+      <div class="modal-actions"><button class="btn" id="hkReset">Сбросить на стандартные</button><button class="btn primary" id="hkClose">Готово</button></div>
+    </div>
   </div>
 
   <div class="modal" id="pickModal">
@@ -652,6 +693,7 @@ const trashPanel  = $('trashPanel');
 const trashList   = $('trashList');
 const trashCount  = $('trashCount');
 const trashCount2 = $('trashCount2');
+const archiveBtn = $('archiveBtn'), archivePanel = $('archivePanel'), archiveList = $('archiveList'), archiveCount = $('archiveCount'), archiveCount2 = $('archiveCount2');
 const historyPanel= $('historyPanel');
 const historyList = $('historyList');
 const toasts      = $('toasts');
@@ -680,6 +722,74 @@ const newCards = new Set();
 const selected = new Set();   /* ids of the cards selected with Shift (not saved) */
 /* on-screen Shift / Ctrl / Alt for touch screens */
 const vmods = { shift:false, alt:false, ctrl:false };
+
+/* ---------------- HOTKEYS (v3.1) ---------------- */
+/* ВАЖНО: при каждом изменении файла обновляйте APP_VERSION (и имя файла) */
+const APP_VERSION = '3.1';
+$('appVer').textContent = 'v' + APP_VERSION;
+const HK_DEFS = [
+  { sec:'Клавиатура', id:'undo',     def:'Ctrl+Z',       txt:'Отменить действие' },
+  { id:'redo',     def:'Ctrl+Y',       txt:'Повторить действие' },
+  { id:'redo2',    def:'Ctrl+Shift+Z', txt:'Повторить действие (второе сочетание)' },
+  { id:'save',     def:'Ctrl+S',       txt:'Сохранить проект' },
+  { id:'saveAs',   def:'Ctrl+Shift+S', txt:'Сохранить как…' },
+  { id:'open',     def:'Ctrl+O',       txt:'Открыть файл проекта' },
+  { id:'split',    def:'Alt+X',        txt:'При правке карточки: вынести выделенный текст в новую карточку' },
+  { id:'deselect', def:'Esc',          txt:'Снять выделение с карточек' },
+  { sec:'Мышь (клавиши-модификаторы)', id:'m_select', mod:true, def:'Shift', txt:'Клик по карточке — выделить / снять выделение' },
+  { id:'m_copy',   mod:true, def:'Alt',  txt:'Клик по карточке или колонке — скопировать текст' },
+  { id:'m_addcol', mod:true, def:'Ctrl', txt:'Клик по пустому месту — новая колонка под курсором' },
+  { id:'m_merge',  mod:true, def:'Ctrl', txt:'Перетаскивание на карточку или колонку — слить в неё' },
+  { id:'m_glue',   mod:true, def:'Alt',  txt:'Перетаскивание колонки под другую — склеить в папку' }
+];
+const HK_FIXED = [
+  ['Ctrl+V', 'Вставить текст из буфера как новую карточку (в колонку под курсором)'],
+  ['Enter', 'В тексте карточки или колонки — новая строка'],
+  ['Esc', 'Закончить правку, закрыть окно или очистить поиск']
+];
+/* actions that cannot share one combination */
+const HK_GROUPS = [['undo','redo','redo2','save','saveAs','open','split','deselect'], ['m_select','m_copy'], ['m_merge','m_glue']];
+const HK_KEY = 'noemcards.hotkeys';
+const HK_DEF = {};
+HK_DEFS.forEach(d => { HK_DEF[d.id] = d.def; });
+const hk = Object.assign({}, HK_DEF);
+try{
+  const s = JSON.parse(localStorage.getItem(HK_KEY) || 'null');
+  if(s && typeof s === 'object') Object.keys(HK_DEF).forEach(k => { if(typeof s[k] === 'string') hk[k] = s[k]; });
+}catch(_){}
+function hkSave(){
+  try{
+    const o = {};
+    Object.keys(HK_DEF).forEach(k => { if(hk[k] !== HK_DEF[k]) o[k] = hk[k]; });
+    if(Object.keys(o).length) localStorage.setItem(HK_KEY, JSON.stringify(o)); else localStorage.removeItem(HK_KEY);
+  }catch(_){}
+}
+function modCombo(e){ return [(e.ctrlKey || e.metaKey) ? 'Ctrl' : '', e.altKey ? 'Alt' : '', e.shiftKey ? 'Shift' : ''].filter(Boolean).join('+'); }
+/* mouse: exactly the modifiers set for this action are held */
+function isMod(id, e){ return !!hk[id] && modCombo(e) === hk[id]; }
+/* physical key decides for letters / digits (works on any keyboard layout) */
+function keyName(e){
+  let m = /^Key([A-Z])$/.exec(e.code || '');
+  if(m) return m[1];
+  m = /^Digit(\d)$/.exec(e.code || '');
+  if(m) return m[1];
+  const k = String(e.key || '');
+  if(k === 'Escape') return 'Esc';
+  if(k === ' ') return 'Space';
+  if(['Control', 'Shift', 'Alt', 'Meta', 'AltGraph', 'OS', 'Dead', 'Unidentified'].includes(k)) return '';
+  return k.length === 1 ? k.toUpperCase() : k;
+}
+function comboOf(e){ const k = keyName(e); if(!k) return ''; const m = modCombo(e); return m ? m + '+' + k : k; }
+function matchHk(id, e){ return !!hk[id] && comboOf(e) === hk[id]; }
+function hkLabel(id){ return hk[id] ? hk[id].replace(/\+/g, ' + ') : 'не задано'; }
+/* touch mod-bar buttons (Слить / Склеить) act as the modifiers currently set for those actions */
+function vmodsNow(){
+  const r = { ctrl:false, alt:false, shift:false };
+  const add = id => String(hk[id] || '').split('+').forEach(p => { if(p === 'Ctrl') r.ctrl = true; else if(p === 'Alt') r.alt = true; else if(p === 'Shift') r.shift = true; });
+  if(vmods.ctrl) add('m_merge');
+  if(vmods.alt) add('m_glue');
+  return r;
+}
 function refreshSelection(){
   document.querySelectorAll('.card').forEach(el => el.classList.toggle('selected', selected.has(el.dataset.id)));
   updateModBar();
@@ -707,6 +817,8 @@ function defaultState(){
     ],
     trash: [],
     trashCols: [],
+    archive: [],
+    archiveCols: [],
     groups: []
   };
 }
@@ -766,6 +878,8 @@ function normalize(data){
     groups,
     trash: Array.isArray(data.trash) ? data.trash.map(normCard) : [],
     trashCols: Array.isArray(data.trashCols) ? data.trashCols.map(normTrashCol) : [],
+    archive: Array.isArray(data.archive) ? data.archive.map(normCard) : [],
+    archiveCols: Array.isArray(data.archiveCols) ? data.archiveCols.map(normTrashCol) : [],
     name: (typeof data.name === 'string' && data.name.trim()) ? data.name.trim().slice(0, 60) : DEFAULT_NAME,
     bg: (data.bg && typeof data.bg.src === 'string') ? Object.assign({}, BG_DEF, data.bg) : null
   };
@@ -847,6 +961,8 @@ function findCard(id){
   }
   const ti = state.trash.findIndex(c => c.id === id);
   if(ti >= 0) return { card: state.trash[ti], col: null };
+  const ai = (state.archive || []).findIndex(c => c.id === id);
+  if(ai >= 0) return { card: state.archive[ai], col: null };
   return null;
 }
 
@@ -984,7 +1100,7 @@ let hpos = -1;
 let suppressHistory = false;
 
 function snapshotState(){
-  return { columns: clone(state.columns), groups: clone(state.groups || []), trash: clone(state.trash), trashCols: clone(state.trashCols || []) };
+  return { columns: clone(state.columns), groups: clone(state.groups || []), trash: clone(state.trash), trashCols: clone(state.trashCols || []), archive: clone(state.archive || []), archiveCols: clone(state.archiveCols || []) };
 }
 function pushHistory(label){
   if(suppressHistory) return;
@@ -1006,6 +1122,8 @@ function applyHistory(i){
   state.groups = clone(snap.groups || []);
   state.trash = clone(snap.trash);
   state.trashCols = clone(snap.trashCols || []);
+  state.archive = clone(snap.archive || []);
+  state.archiveCols = clone(snap.archiveCols || []);
   suppressHistory = false;
   render();
   saveLocal();
@@ -1078,6 +1196,7 @@ function render(){
   board.appendChild(addBtn);
 
   renderTrash();
+  renderArchive();
 
   boardScroll.scrollLeft = sl;
   pinScroll.scrollLeft = psl;
@@ -1329,6 +1448,20 @@ function buildColumn(col, opts){
     }
 
     {
+      const dupColBtn = document.createElement('button');
+      dupColBtn.className = 'mini';
+      dupColBtn.innerHTML = icon('dup');
+      dupColBtn.title = 'Дублировать колонку';
+      dupColBtn.addEventListener('click', ev => { ev.stopPropagation(); duplicateColumn(col.id); });
+      actions.appendChild(dupColBtn);
+      const archColBtn = document.createElement('button');
+      archColBtn.className = 'mini';
+      archColBtn.innerHTML = icon('archive');
+      archColBtn.title = 'Переместить в архив';
+      archColBtn.addEventListener('click', ev => { ev.stopPropagation(); sendColumnToArchive(col.id); });
+      actions.appendChild(archColBtn);
+    }
+    {
       const delBtn = document.createElement('button');
       delBtn.className = 'mini';
       delBtn.innerHTML = icon('trash');
@@ -1397,7 +1530,7 @@ function buildCard(col, card, opts){
     const splitBtn = document.createElement('button');
     splitBtn.className = 'mini split';
     splitBtn.innerHTML = icon('split');
-    splitBtn.title = 'Вынести выделенный текст в новую карточку (Alt + X)';
+    splitBtn.title = 'Вынести выделенный текст в новую карточку (' + hkLabel('split') + ')';
     splitBtn.addEventListener('mousedown', ev => ev.preventDefault());   /* keeps the text selection */
     splitBtn.addEventListener('click', ev => { ev.stopPropagation(); splitSelection(text); });
     actions.appendChild(splitBtn);
@@ -1418,7 +1551,7 @@ function buildCard(col, card, opts){
     const copyBtn = document.createElement('button');
     copyBtn.className = 'mini';
     copyBtn.innerHTML = icon('copy');
-    copyBtn.title = 'Копировать текст (Alt + клик по карточке)';
+    copyBtn.title = 'Копировать текст (' + hkLabel('m_copy') + ' + клик по карточке)';
     copyBtn.addEventListener('click', ev => { ev.stopPropagation(); copyCardText(card.id); });
     actions.appendChild(copyBtn);
 
@@ -1428,6 +1561,13 @@ function buildCard(col, card, opts){
     dupBtn.title = 'Дублировать карточку';
     dupBtn.addEventListener('click', ev => { ev.stopPropagation(); duplicateCard(card.id); });
     actions.appendChild(dupBtn);
+
+    const arch = document.createElement('button');
+    arch.className = 'mini';
+    arch.innerHTML = icon('archive');
+    arch.title = 'В архив';
+    arch.addEventListener('click', ev => { ev.stopPropagation(); sendToArchive(card.id); });
+    actions.appendChild(arch);
 
     const del = document.createElement('button');
     del.className = 'mini';
@@ -1445,17 +1585,17 @@ function buildCard(col, card, opts){
     restore.title = 'Вернуть на своё место';
     restore.addEventListener('click', ev => {
       ev.stopPropagation();
-      restoreCard(card.id);
+      if(opts.archive) restoreArchCard(card.id); else restoreCard(card.id);
     });
     actions.appendChild(restore);
 
     const purge = document.createElement('button');
-    purge.className = 'mini danger';
+    purge.className = opts.archive ? 'mini' : 'mini danger';
     purge.innerHTML = icon('trash');
-    purge.title = 'Удалить навсегда';
+    purge.title = opts.archive ? 'В корзину' : 'Удалить навсегда';
     purge.addEventListener('click', ev => {
       ev.stopPropagation();
-      purgeCard(card.id);
+      if(opts.archive) archCardToTrash(card.id); else purgeCard(card.id);
     });
     actions.appendChild(purge);
   }
@@ -1540,12 +1680,15 @@ function dropTrashColIfDone(colId){
   state.trashCols = state.trashCols.filter(m => m.id !== colId);
 }
 
+function srcList(from){ return from === 'archive' ? state.archive : state.trash; }
+function dropColDone(from, id){ if(from === 'archive') dropArchColIfDone(id); else dropTrashColIfDone(id); }
 function moveCard(from, cardId, toColId, visualIndex, pin){
   let card = null, fromColId = null;
-  if(from === 'trash'){
-    const i = state.trash.findIndex(c => c.id === cardId);
+  if(from === 'trash' || from === 'archive'){
+    const L = srcList(from);
+    const i = L.findIndex(c => c.id === cardId);
     if(i < 0) return;
-    card = state.trash.splice(i, 1)[0];
+    card = L.splice(i, 1)[0];
     fromColId = card.fromCol;
   } else {
     const col = getCol(from);
@@ -1555,11 +1698,11 @@ function moveCard(from, cardId, toColId, visualIndex, pin){
     card = col.cards.splice(i, 1)[0];
   }
   const to = getCol(toColId);
-  if(!to){ if(from === 'trash') state.trash.push(card); return; }
-  if(from === 'trash'){ stripFrom(card); }
+  if(!to){ if(from === 'trash' || from === 'archive') srcList(from).push(card); return; }
+  if(from === 'trash' || from === 'archive'){ stripFrom(card); }
   if(pin) card.pinned = true;
   insertCardAt(to, card, visualIndex);
-  if(from === 'trash') dropTrashColIfDone(fromColId);
+  if(from === 'trash' || from === 'archive') dropColDone(from, fromColId);
   commit(pin ? 'Карточка закреплена' : 'Перемещена карточка', null, true);
 }
 
@@ -1722,10 +1865,11 @@ function mergeColumns(srcId, tgtId){
 /* a card dropped on "+ Колонка" gets a new column of its own */
 function moveCardToNewColumn(from, cardId){
   let card = null, fromColId = null;
-  if(from === 'trash'){
-    const i = state.trash.findIndex(c => c.id === cardId);
+  if(from === 'trash' || from === 'archive'){
+    const L = srcList(from);
+    const i = L.findIndex(c => c.id === cardId);
     if(i < 0) return;
-    card = state.trash.splice(i, 1)[0];
+    card = L.splice(i, 1)[0];
     fromColId = card.fromCol;
     stripFrom(card);
   } else {
@@ -1736,7 +1880,7 @@ function moveCardToNewColumn(from, cardId){
     card = src.cards.splice(i, 1)[0];
   }
   state.columns.push({ id: uid(), title:'Новая колонка', color: PALETTE[state.columns.length % PALETTE.length], pinned:false, cards:[card] });
-  if(from === 'trash') dropTrashColIfDone(fromColId);
+  if(from === 'trash' || from === 'archive') dropColDone(from, fromColId);
   commit('Новая колонка с карточкой', null, true);
   toast('Создана новая колонка');
 }
@@ -1765,6 +1909,261 @@ async function purgeColumn(colId){
   state.trash = state.trash.filter(c => c.fromCol !== colId);
   commit('Колонка удалена навсегда', null, true);
   toast('Колонка удалена навсегда');
+}
+
+/* ---------------- ARCHIVE (v3.0) ---------------- */
+function dropArchColIfDone(colId){
+  if(!colId || !getCol(colId)) return;
+  if(state.archive.some(c => c.fromCol === colId)) return;
+  state.archiveCols = state.archiveCols.filter(m => m.id !== colId);
+}
+function stampFrom(card, col, vi){
+  card.fromCol = col.id; card.fromColTitle = col.title; card.fromColor = col.color; card.fromIndex = vi;
+}
+function sendToArchive(cardId, noAnim){
+  const t = findCard(cardId);
+  if(!t || !t.col) return;
+  const col = t.col, vi = visualIndexOf(col, cardId);
+  col.cards = col.cards.filter(c => c.id !== cardId);
+  stampFrom(t.card, col, vi);
+  state.archive.unshift(t.card);
+  commit('Карточка в архив', null, noAnim);
+  toast('Карточка в архиве');
+}
+function sendCardsToArchive(ids){
+  let n = 0;
+  ids.forEach(id => {
+    const t = findCard(id);
+    if(!t || !t.col) return;
+    const col = t.col, vi = visualIndexOf(col, id);
+    col.cards = col.cards.filter(c => c.id !== id);
+    stampFrom(t.card, col, vi);
+    state.archive.unshift(t.card);
+    n++;
+  });
+  if(!n){ render(); return; }
+  commit('Карточки в архив', null, true);
+  toast(n > 1 ? 'Карточек в архиве: ' + n : 'Карточка в архиве');
+}
+function sendColumnToArchive(colId, noAnim, silent){
+  const col = getCol(colId);
+  if(!col) return;
+  const idx = state.columns.indexOf(col);
+  const sorted = sortCards(col.cards);
+  sorted.forEach((card, vi) => stampFrom(card, col, vi));
+  state.archive.unshift(...sorted);
+  state.columns = state.columns.filter(c => c.id !== col.id);
+  state.archiveCols = state.archiveCols.filter(m => m.id !== col.id);
+  state.archiveCols.unshift({ id:col.id, title:col.title, color:col.color, pcol:normPcol(col.pcol), pinned:!!col.pinned, pin2:!!col.pin2, idx });
+  if(silent) return;
+  commit('Колонка в архив', null, noAnim);
+  toast('Колонка в архиве');
+}
+function sendGroupToArchive(gid, noAnim){
+  const members = state.columns.filter(c => c.gid === gid);
+  if(!members.length) return;
+  members.forEach(c => sendColumnToArchive(c.id, true, true));
+  commit('Папка в архив', null, noAnim);
+  toast('Папка в архиве');
+}
+function ensureColumnForArch(card){
+  let col = card.fromCol ? getCol(card.fromCol) : null;
+  if(col) return col;
+  if(card.fromCol){
+    const m = state.archiveCols.find(x => x.id === card.fromCol);
+    col = { id: card.fromCol, title: (m && m.title) || card.fromColTitle || 'Колонка', color: (m && m.color) || card.fromColor || '#64748b', pcol: normPcol(m && m.pcol), pinned: !!(m && m.pinned), pin2: !!(m && m.pinned && m.pin2), cards: [] };
+    const at = m && Number.isFinite(m.idx) ? Math.min(m.idx, state.columns.length) : state.columns.length;
+    state.columns.splice(at, 0, col);
+    organizeColumns();
+    return col;
+  }
+  return state.columns[0] || null;
+}
+function restoreArchCard(cardId){
+  const i = state.archive.findIndex(c => c.id === cardId);
+  if(i < 0) return;
+  const card = state.archive.splice(i, 1)[0];
+  const col = ensureColumnForArch(card);
+  if(!col){ state.archive.splice(i, 0, card); return; }
+  const fromId = card.fromCol;
+  const vi = Math.min(Number(card.fromIndex) || 0, col.cards.length);
+  stripFrom(card);
+  insertCardAt(col, card, vi);
+  dropArchColIfDone(fromId);
+  commit('Возврат из архива');
+  toast('Карточка возвращена в «' + col.title + '»');
+}
+function restoreArchColumn(colId, drop){
+  const mi = state.archiveCols.findIndex(m => m.id === colId);
+  if(mi < 0) return;
+  const meta = state.archiveCols.splice(mi, 1)[0];
+  let col = getCol(colId);
+  if(!col){
+    col = { id:meta.id, title:meta.title, color:meta.color, pcol:normPcol(meta.pcol), pinned:!!meta.pinned, pin2:!!(meta.pinned && meta.pin2), cards:[] };
+    if(drop) placeColumn(col, drop);
+    else { state.columns.splice(Math.min(meta.idx, state.columns.length), 0, col); organizeColumns(); }
+  }
+  const cards = state.archive.filter(c => c.fromCol === colId).sort((a, b) => (a.fromIndex || 0) - (b.fromIndex || 0));
+  state.archive = state.archive.filter(c => c.fromCol !== colId);
+  cards.forEach(card => {
+    const vi = Math.min(Number(card.fromIndex) || 0, col.cards.length);
+    stripFrom(card);
+    insertCardAt(col, card, vi);
+  });
+  commit('Колонка восстановлена из архива');
+  toast('Колонка «' + col.title + '» восстановлена');
+}
+/* deleting from the archive sends things to the trash */
+function archCardToTrash(cardId){
+  const i = state.archive.findIndex(c => c.id === cardId);
+  if(i < 0) return;
+  state.trash.unshift(state.archive.splice(i, 1)[0]);
+  commit('Из архива в корзину', null, true);
+  toast('Карточка в корзине');
+}
+function archColToTrash(colId){
+  const mi = state.archiveCols.findIndex(m => m.id === colId);
+  if(mi < 0) return;
+  const meta = state.archiveCols.splice(mi, 1)[0];
+  const cards = state.archive.filter(c => c.fromCol === colId);
+  state.archive = state.archive.filter(c => c.fromCol !== colId);
+  state.trash.unshift(...cards);
+  state.trashCols = state.trashCols.filter(m => m.id !== colId);
+  state.trashCols.unshift(meta);
+  commit('Колонка из архива в корзину', null, true);
+  toast('Колонка в корзине');
+}
+function archiveN(){
+  const used = new Set(state.archive.map(c => c.fromCol).filter(Boolean));
+  return state.archive.length + state.archiveCols.filter(m => !used.has(m.id)).length;
+}
+function renderArchive(){
+  const n = archiveN();
+  archiveCount.textContent = n;
+  archiveCount2.textContent = n;
+  archiveBtn.classList.toggle('has-items', n > 0);
+  archiveList.innerHTML = '';
+  if(!n){
+    const d = document.createElement('div');
+    d.className = 'empty-hint';
+    d.innerHTML = 'В архиве пока пусто.<br>Перетащи карточку или колонку на архив или нажми значок архива.';
+    archiveList.appendChild(d);
+    return;
+  }
+  const groups = new Map();
+  state.archiveCols.forEach(m => groups.set(m.id, { archived:true, meta:m, cards:[] }));
+  state.archive.forEach(card => {
+    const key = card.fromCol || 'unknown';
+    if(!groups.has(key)) groups.set(key, { archived:false, cards:[] });
+    groups.get(key).cards.push(card);
+  });
+  groups.forEach((g, key) => {
+    const live = key === 'unknown' ? null : getCol(key);
+    const first = g.cards[0];
+    const title = g.archived ? g.meta.title : (live ? live.title : ((first && first.fromColTitle) || 'Без колонки'));
+    const color = g.archived ? g.meta.color : (live ? live.color : ((first && first.fromColor) || '#64748b'));
+    const el = document.createElement('div');
+    el.className = 'trash-group' + (g.archived ? ' is-col' : '');
+    el.style.setProperty('--gc', color);
+    const h = document.createElement('div');
+    h.className = 'trash-group-head';
+    h.innerHTML = '<span class="dot" style="background:' + esc(color) + '"></span><span class="tgh-title">' + esc(title) + '</span>' + (g.archived ? '<span class="tgh-tag">колонка</span>' : '') + '<span class="badge">' + g.cards.length + '</span>';
+    if(g.archived){
+      const rb = document.createElement('button');
+      rb.className = 'mini';
+      rb.innerHTML = icon('restore');
+      rb.title = 'Восстановить колонку';
+      rb.addEventListener('click', () => restoreArchColumn(key));
+      const pb = document.createElement('button');
+      pb.className = 'mini';
+      pb.innerHTML = icon('trash');
+      pb.title = 'В корзину';
+      pb.addEventListener('click', () => archColToTrash(key));
+      h.append(rb, pb);
+      h.draggable = true;
+      h.dataset.colId = key;
+    }
+    el.appendChild(h);
+    if(g.cards.length){
+      const wrap = document.createElement('div');
+      wrap.className = 'trash-group-cards';
+      g.cards.forEach(card => {
+        const c = buildCard(null, card, { trash:true, archive:true });
+        c.classList.add('trash-card');
+        wrap.appendChild(c);
+      });
+      el.appendChild(wrap);
+    } else {
+      const e = document.createElement('div');
+      e.className = 'trash-empty';
+      e.textContent = 'Колонка пуста';
+      el.appendChild(e);
+    }
+    archiveList.appendChild(el);
+  });
+}
+/* Trash + archive open together: each takes half of the height.
+   On closing, the leaving panel keeps its half size and just slides out, while the other one smoothly grows. */
+const panelTimers = new Map();
+function syncPanels(){
+  const both = trashPanel.classList.contains('open') && archivePanel.classList.contains('open');
+  [[trashPanel, 'pos-bot'], [archivePanel, 'pos-top']].forEach(([p, cls]) => {
+    clearTimeout(panelTimers.get(p));
+    if(both) p.classList.add(cls);
+    else if(p.classList.contains('open')) p.classList.remove(cls);
+    else if(p.classList.contains(cls)) panelTimers.set(p, setTimeout(() => p.classList.remove(cls), 650));
+  });
+}
+function setPanelOpen(p, on){
+  if(on){
+    const other = p === trashPanel ? archivePanel : trashPanel;
+    if(other.classList.contains('open')){          /* the new panel appears already at half size (no jump while sliding in) */
+      p.classList.add(p === trashPanel ? 'pos-bot' : 'pos-top');
+      void p.offsetWidth;
+    }
+    p.classList.add('open');
+  } else p.classList.remove('open');
+  syncPanels();
+}
+archiveBtn.addEventListener('click', () => {
+  const on = !archivePanel.classList.contains('open');
+  if(on) historyPanel.classList.remove('open');
+  setPanelOpen(archivePanel, on);
+});
+$('btnCloseArchive').addEventListener('click', () => setPanelOpen(archivePanel, false));
+
+/* ---- new columns: "+" button (left of all normal columns) and Ctrl+click (under the cursor) ---- */
+function newColumnObj(){
+  return { id: uid(), title:'Новая колонка', color: PALETTE[state.columns.length % PALETTE.length], pinned:false, cards:[] };
+}
+$('addColBtn').addEventListener('click', () => {
+  const col = newColumnObj();
+  placeColumn(col, { area:'scroll', index:0 });
+  commit('Добавлена колонка');
+  boardScroll.scrollLeft = 0;
+  if(isVert()) boardScroll.scrollTop = 0;
+});
+function duplicateColumn(colId){
+  const col = getCol(colId);
+  if(!col) return;
+  const copy = {
+    id: uid(), title: col.title + ' (копия)', color: col.color, pcol: normPcol(col.pcol),
+    gid: col.gid || null, pinned: !!col.pinned, pin2: false, vfold: false,
+    cards: col.cards.map(cloneCardData)
+  };
+  state.columns.splice(state.columns.indexOf(col) + 1, 0, copy);
+  commit('Колонка продублирована');
+  toast('Колонка продублирована');
+}
+function copyColumnText(colId){
+  const col = getCol(colId);
+  if(!col) return;
+  copyTexts(sortCards(col.cards).map(c => c.text));
+}
+function copyTexts(arr){
+  const parts = arr.map(t => String(t).trim()).filter(Boolean);
+  if(!parts.length){ toast('Нет текста для копирования', true); return; }
+  copyText(parts.join('\n\n'));
 }
 
 /* ---------------- TRASH PANEL ---------------- */
@@ -1844,10 +2243,11 @@ function renderTrash(){
 }
 
 trashBtn.addEventListener('click', () => {
-  const open = trashPanel.classList.toggle('open');
-  if(open) historyPanel.classList.remove('open');
+  const on = !trashPanel.classList.contains('open');
+  if(on) historyPanel.classList.remove('open');
+  setPanelOpen(trashPanel, on);
 });
-$('btnCloseTrash').addEventListener('click', () => trashPanel.classList.remove('open'));
+$('btnCloseTrash').addEventListener('click', () => setPanelOpen(trashPanel, false));
 $('btnEmptyTrash').addEventListener('click', async () => {
   const n = trashN();
   if(!n) return;
@@ -1866,7 +2266,7 @@ $('btnEmptyTrash').addEventListener('click', async () => {
 /* ---------------- HISTORY PANEL ---------------- */
 $('btnHistory').addEventListener('click', () => {
   const open = historyPanel.classList.toggle('open');
-  if(open) trashPanel.classList.remove('open');
+  if(open){ trashPanel.classList.remove('open'); archivePanel.classList.remove('open'); syncPanels(); }
 });
 $('btnCloseHistory').addEventListener('click', () => historyPanel.classList.remove('open'));
 $('btnUndo').addEventListener('click', undo);
@@ -2071,6 +2471,8 @@ function cleanupDrag(){
   document.body.classList.remove('is-dragging', 'drag-col', 'drag-card');
   trashBtn.classList.remove('over');
   trashPanel.classList.remove('over');
+  archiveBtn.classList.remove('over');
+  archivePanel.classList.remove('over');
   document.querySelectorAll('.add-column.over').forEach(el => el.classList.remove('over'));
   document.querySelectorAll('.dup-over').forEach(el => el.classList.remove('dup-over'));
   dragState = null;
@@ -2122,7 +2524,9 @@ function findCardAnywhere(id){
     if(i >= 0) return { card: c.cards[i], list: c.cards, i };
   }
   const i = state.trash.findIndex(x => x.id === id);
-  return i >= 0 ? { card: state.trash[i], list: state.trash, i } : null;
+  if(i >= 0) return { card: state.trash[i], list: state.trash, i };
+  const j = (state.archive || []).findIndex(x => x.id === id);
+  return j >= 0 ? { card: state.archive[j], list: state.archive, i: j } : null;
 }
 function mergeCardInto(srcId, toId){
   const src = findCardAnywhere(srcId), dst = findCardAnywhere(toId);
@@ -2153,7 +2557,7 @@ document.addEventListener('dragstart', e => {
     dragState = {
       type: 'card',
       id: cardEl.dataset.id,
-      from: colEl ? colEl.dataset.id : 'trash',
+      from: colEl ? colEl.dataset.id : (cardEl.closest('#archivePanel') ? 'archive' : 'trash'),
       el: cardEl,
       els,
       multi,
@@ -2184,14 +2588,14 @@ document.addEventListener('dragstart', e => {
       if(cardEl.parentNode) cardEl.parentNode.insertBefore(cardPH, cardEl);
       els.forEach(x => x.classList.add('dragging'));
       document.body.classList.add('is-dragging');
-      if(dragState && dragState.from !== 'trash') document.body.classList.add('drag-card');
+      if(dragState && dragState.from !== 'trash' && dragState.from !== 'archive') document.body.classList.add('drag-card');
     }, 0);
     return;
   }
 
   const tgh = t.closest('.trash-group-head');
   if(tgh && tgh.dataset.colId && !t.closest('button')){
-    dragState = { type:'trashcol', id: tgh.dataset.colId, el: tgh };
+    dragState = { type: tgh.closest('#archivePanel') ? 'archcol' : 'trashcol', id: tgh.dataset.colId, el: tgh };
     try{ e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', tgh.dataset.colId); }catch(_){}
     colPH.style.height = '180px';
     setTimeout(() => document.body.classList.add('is-dragging'), 0);
@@ -2242,10 +2646,13 @@ document.addEventListener('dragover', e => {
     const overTrash = e.target.closest && e.target.closest('#trashBtn, #trashPanel');
     trashBtn.classList.toggle('over', !!overTrash);
     trashPanel.classList.toggle('over', !!overTrash && dragState.from !== 'trash');
-    if(overTrash){ removePH(); return; }
+    const overArch = e.target.closest && e.target.closest('#archiveBtn, #archivePanel');
+    archiveBtn.classList.toggle('over', !!overArch);
+    archivePanel.classList.toggle('over', !!overArch && dragState.from !== 'archive');
+    if(overTrash || overArch){ removePH(); return; }
 
     /* Ctrl held over another card: the dragged card will be merged into it (its text goes on a new line) */
-    const mEl = (e.ctrlKey || e.metaKey) && e.target.closest ? e.target.closest('.card') : null;
+    const mEl = isMod('m_merge', e) && e.target.closest ? e.target.closest('.card') : null;
     if(mEl && !dragState.multi && mEl.closest('.column') && mEl.dataset.id !== dragState.id){
       if(dragState.el && !dragState.el.classList.contains('drag-keep')){
         dragState.el.classList.remove('dragging');
@@ -2263,7 +2670,7 @@ document.addEventListener('dragover', e => {
 
     /* over "+ Добавить карточку": the card(s) will be duplicated, the originals stay where they are */
     const addEl = e.target.closest && e.target.closest('.add-card');
-    if(addEl && dragState.from !== 'trash'){
+    if(addEl && dragState.from !== 'trash' && dragState.from !== 'archive'){
       setDragKeep(true);
       removePH();
       if(dragState.dupBtn !== addEl){
@@ -2292,12 +2699,16 @@ document.addEventListener('dragover', e => {
     if(dragState.type === 'column' || dragState.type === 'group'){
       trashBtn.classList.toggle('over', !!overTrash);
       trashPanel.classList.toggle('over', !!overTrash);
+      const oa = e.target.closest && e.target.closest('#archiveBtn, #archivePanel');
+      archiveBtn.classList.toggle('over', !!oa);
+      archivePanel.classList.toggle('over', !!oa);
     }
-    if(overTrash){ clearMarks(); removePH(); return; }
+    const overArchC = e.target.closest && e.target.closest('#archiveBtn, #archivePanel');
+    if(overTrash || overArchC){ clearMarks(); removePH(); return; }
 
     /* Alt = glue under a column, Ctrl = move all notes into a column: other columns neither move nor make room */
-    if(dragState.type === 'column' && (e.altKey || e.ctrlKey || e.metaKey)){
-      const mode = e.altKey ? 'glue' : 'merge';
+    if(dragState.type === 'column' && (isMod('m_glue', e) || isMod('m_merge', e))){
+      const mode = isMod('m_glue', e) ? 'glue' : 'merge';
       /* the dragged column must not vanish while Alt / Ctrl is held */
       if(dragState.el && !dragState.el.classList.contains('drag-keep')){
         dragState.el.classList.remove('dragging');
@@ -2343,8 +2754,17 @@ document.addEventListener('drop', e => {
     if(overTrash){
       cleanupDrag();
       if(st.from === 'trash') render();
+      else if(st.from === 'archive') archCardToTrash(st.id);
       else if(st.multi) sendCardsToTrash(st.ids);
       else sendToTrash(st.id, true);
+      return;
+    }
+    const overArch = e.target.closest && e.target.closest('#archiveBtn, #archivePanel');
+    if(overArch){
+      cleanupDrag();
+      if(st.from === 'trash' || st.from === 'archive') render();
+      else if(st.multi) sendCardsToArchive(st.ids);
+      else sendToArchive(st.id, true);
       return;
     }
     if(e.target.closest && e.target.closest('.add-column')){
@@ -2354,14 +2774,14 @@ document.addEventListener('drop', e => {
       return;
     }
     const dupEl = e.target.closest && e.target.closest('.add-card');
-    if(dupEl && st.from !== 'trash'){
+    if(dupEl && st.from !== 'trash' && st.from !== 'archive'){
       const dupCol = dupEl.closest('.column');
       const dupTo = dupCol && dupCol.dataset.id;
       cleanupDrag();
       if(dupTo) duplicateCardsTo(st.ids || [st.id], dupTo); else render();
       return;
     }
-    if((e.ctrlKey || e.metaKey) && !st.multi){
+    if(isMod('m_merge', e) && !st.multi){
       const mEl = e.target.closest && e.target.closest('.card');
       if(mEl && mEl.closest('.column') && mEl.dataset.id !== st.id){
         const toCard = mEl.dataset.id;
@@ -2391,12 +2811,17 @@ document.addEventListener('drop', e => {
     if(st.multi) moveCards(st.ids, toId, idx); else moveCard(st.from, st.id, toId, idx);
   } else {
     const overTrash = e.target.closest && e.target.closest('#trashBtn, #trashPanel');
-    if(st.type === 'trashcol'){
+    const overArchD = e.target.closest && e.target.closest('#archiveBtn, #archivePanel');
+    if(st.type === 'trashcol' || st.type === 'archcol'){
       const d = getColumnDrop(e);
       cleanupDrag();
-      if(overTrash) render(); else restoreColumn(st.id, d);
+      if(overTrash || overArchD) render();
+      else if(st.type === 'archcol') restoreArchColumn(st.id, d);
+      else restoreColumn(st.id, d);
       return;
     }
+    if(overArchD && st.type === 'group'){ cleanupDrag(); sendGroupToArchive(st.id, true); return; }
+    if(overArchD){ cleanupDrag(); sendColumnToArchive(st.id, true); return; }
     if(st.type === 'group'){
       if(overTrash){ cleanupDrag(); sendGroupToTrash(st.id, true); return; }
       const dropG = getColumnDrop(e);
@@ -2412,7 +2837,7 @@ document.addEventListener('drop', e => {
       sendColumnToTrash(st.id, true);
       return;
     }
-    if(st.mode && st.target && ((st.mode === 'glue' && e.altKey) || (st.mode === 'merge' && (e.ctrlKey || e.metaKey)))){
+    if(st.mode && st.target && ((st.mode === 'glue' && isMod('m_glue', e)) || (st.mode === 'merge' && isMod('m_merge', e)))){
       const tid = st.target, mode = st.mode;
       cleanupDrag();
       if(mode === 'glue') glueColumn(st.id, tid); else mergeColumns(st.id, tid);
@@ -2642,6 +3067,8 @@ function serialize(){
     groups: state.groups || [],
     trash: state.trash,
     trashCols: state.trashCols || [],
+    archive: state.archive || [],
+    archiveCols: state.archiveCols || [],
     bg: state.bg || null
   };
 }
@@ -3020,26 +3447,18 @@ function hotKey(e){
   const m = /^Key([A-Z])$/.exec(e.code || '');
   return m ? m[1].toLowerCase() : String(e.key || '').toLowerCase();
 }
+const HK_ACT = {
+  undo: () => undo(), redo: () => redo(), redo2: () => redo(),
+  save: () => saveSilent(), saveAs: () => saveAs('btnSaveAs'), open: () => openFile()
+};
 document.addEventListener('keydown', e => {
-  if(modal.classList.contains('open')) return;
+  if(modal.classList.contains('open') || $('hkModal').classList.contains('open')) return;
   const t = e.target;
   const isField = t && (t.isContentEditable || t.tagName === 'INPUT' || t.tagName === 'TEXTAREA');
-  const meta = e.ctrlKey || e.metaKey;
-  const k = hotKey(e);
-  if(meta && k === 'z' && !e.shiftKey){
-    if(isField) return;
-    e.preventDefault(); undo();
-  } else if(meta && ((k === 'z' && e.shiftKey) || k === 'y')){
-    if(isField) return;
-    e.preventDefault(); redo();
-  } else if(meta && k === 's'){
-    if(isField) return;
-    e.preventDefault();
-    if(e.shiftKey) saveAs('btnSaveAs'); else saveSilent();
-  } else if(meta && k === 'o'){
-    if(isField) return;
-    e.preventDefault(); openFile();
-  }
+  const c = comboOf(e);
+  if(!c || isField) return;
+  const id = Object.keys(HK_ACT).find(k => hk[k] === c);
+  if(id){ e.preventDefault(); HK_ACT[id](); }
 });
 
 /* Ctrl+V outside of any text field: the text becomes a new card in the column under the mouse; on the background it goes
@@ -3054,7 +3473,7 @@ document.addEventListener('paste', e => {
   const text = String((e.clipboardData && e.clipboardData.getData('text/plain')) || '').replace(/\r\n?/g, '\n').trim();
   if(!text) return;
   const el = lastMouse ? document.elementFromPoint(lastMouse.x, lastMouse.y) : null;
-  if(el && el.closest('#trashPanel,#setPop,#bgPop,.modal')) return;
+  if(el && el.closest('#trashPanel,#archivePanel,#setPop,#bgPop,.modal')) return;
   e.preventDefault();
   const groupCol = g => g ? (state.columns.find(c => c.gid === g.id && c.id === g.active) || state.columns.find(c => c.gid === g.id)) : null;
   let col = null;
@@ -3073,6 +3492,120 @@ document.addEventListener('paste', e => {
   if(ce) ce.scrollIntoView({ block:'nearest', inline:'nearest' });
   toast('Карточка добавлена');
 });
+
+/* ---------------- HOTKEYS WINDOW (v3.1) ---------------- */
+const hkModal = $('hkModal'), hkList = $('hkList');
+let hkRec = null, hkChanged = false;
+const hkDesc = id => (HK_DEFS.find(d => d.id === id) || {}).txt || id;
+function hkTitles(){
+  $('addColBtn').title = 'Новая колонка слева (' + (hk.m_addcol ? hkLabel('m_addcol') + ' + клик' : 'клик с модификатором') + ' — колонка там, где курсор)';
+}
+function hkAssign(id, combo){
+  (HK_GROUPS.find(g => g.includes(id)) || []).forEach(o => {
+    if(o !== id && combo && hk[o] === combo){ hk[o] = ''; toast('«' + hkDesc(o) + '» осталось без клавиши — сочетание занято'); }
+  });
+  hk[id] = combo; hkChanged = true; hkSave(); hkRender(); hkTitles();
+}
+function hkStopRec(){
+  if(!hkRec) return;
+  document.removeEventListener('keydown', hkRec.kd, true);
+  document.removeEventListener('keyup', hkRec.ku, true);
+  hkRec = null;
+}
+function hkRecord(d){
+  hkStopRec(); hkRender();
+  const btn = hkList.querySelector('[data-id="' + d.id + '"]');
+  if(btn){ btn.classList.add('rec'); btn.textContent = d.mod ? 'Зажмите и отпустите…' : 'Нажмите сочетание…'; }
+  const acc = new Set();
+  const cancel = () => { hkStopRec(); hkRender(); };
+  const kd = e => {
+    e.preventDefault(); e.stopPropagation();
+    if(e.repeat) return;
+    if(e.key === 'Escape'){ cancel(); return; }
+    if(e.key === 'Backspace' || e.key === 'Delete'){ hkStopRec(); hkAssign(d.id, ''); return; }
+    if(d.mod){
+      if(e.ctrlKey || e.metaKey) acc.add('Ctrl');
+      if(e.altKey) acc.add('Alt');
+      if(e.shiftKey) acc.add('Shift');
+    } else {
+      const c = comboOf(e);
+      if(c){ hkStopRec(); hkAssign(d.id, c); }
+    }
+  };
+  const ku = e => {
+    e.preventDefault(); e.stopPropagation();
+    if(d.mod && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && acc.size){
+      const c = ['Ctrl', 'Alt', 'Shift'].filter(x => acc.has(x)).join('+');
+      hkStopRec(); hkAssign(d.id, c);
+    }
+  };
+  hkRec = { kd, ku };
+  document.addEventListener('keydown', kd, true);
+  document.addEventListener('keyup', ku, true);
+}
+function hkRender(){
+  hkList.innerHTML = '';
+  HK_DEFS.forEach(d => {
+    if(d.sec){
+      const h = document.createElement('h3');
+      h.className = 'sub hk-sec';
+      h.textContent = d.sec;
+      hkList.appendChild(h);
+    }
+    const row = document.createElement('div');
+    row.className = 'hk-row';
+    const ds = document.createElement('span');
+    ds.className = 'hk-desc';
+    ds.textContent = d.txt;
+    const kb = document.createElement('button');
+    kb.className = 'hk-key' + (hk[d.id] ? '' : ' unset');
+    kb.dataset.id = d.id;
+    kb.textContent = hkLabel(d.id);
+    kb.addEventListener('click', () => hkRecord(d));
+    const rs = document.createElement('button');
+    rs.className = 'mini';
+    rs.title = 'Вернуть стандартное (' + d.def.replace(/\+/g, ' + ') + ')';
+    rs.innerHTML = icon('restore');
+    rs.style.visibility = hk[d.id] === d.def ? 'hidden' : '';
+    rs.addEventListener('click', () => hkAssign(d.id, d.def));
+    row.append(ds, kb, rs);
+    hkList.appendChild(row);
+  });
+  const h = document.createElement('h3');
+  h.className = 'sub hk-sec';
+  h.textContent = 'Системные (не меняются)';
+  hkList.appendChild(h);
+  HK_FIXED.forEach(([k, t]) => {
+    const row = document.createElement('div');
+    row.className = 'hk-row';
+    const ds = document.createElement('span');
+    ds.className = 'hk-desc';
+    ds.textContent = t;
+    const kb = document.createElement('button');
+    kb.className = 'hk-key fixed';
+    kb.tabIndex = -1;
+    kb.textContent = k.replace(/\+/g, ' + ');
+    row.append(ds, kb);
+    hkList.appendChild(row);
+  });
+}
+function hkOpen(){ setPop.classList.remove('open'); hkChanged = false; hkRender(); hkModal.classList.add('open'); }
+function hkClose(){
+  hkStopRec();
+  hkModal.classList.remove('open');
+  if(hkChanged){ hkChanged = false; render(); }   /* button tooltips are rebuilt with the new combinations */
+}
+$('btnHotkeys').addEventListener('click', hkOpen);
+$('hkClose').addEventListener('click', hkClose);
+$('hkReset').addEventListener('click', () => {
+  hkStopRec(); Object.assign(hk, HK_DEF); hkChanged = true; hkSave(); hkRender(); hkTitles();
+  toast('Горячие клавиши сброшены на стандартные');
+});
+hkModal.addEventListener('mousedown', e => { if(e.target === hkModal) hkClose(); });
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape' && hkModal.classList.contains('open') && !hkRec){ e.preventDefault(); e.stopPropagation(); hkClose(); }
+});
+hkTitles();
 
 /* ---------------- BACKGROUND IMAGE ---------------- */
 const BG_DEF = { op:60, blur:0, br:100, glass:84, sc:100, x:0, y:0, fade:15 };
@@ -3199,9 +3732,11 @@ $('railBotBtn').addEventListener('click', () => setRail('bottom'));
 /* column width factor (horizontal view): 70% ... 170% of the standard width */
 const CW_KEY = 'noemcards.cw';
 let colW = 100;
+const NARROW_COL_W = 90;   /* column width (%) at which the column buttons move to the corner */
 try{ const v = +localStorage.getItem(CW_KEY); if(v >= 70 && v <= 170) colW = v; }catch(_){}
 function applyColW(){
   document.documentElement.style.setProperty('--cw', colW / 100);
+  document.documentElement.toggleAttribute('data-narrow', colW <= NARROW_COL_W);
   $('colW').value = colW;
   $('colWOut').textContent = colW + '%';
   updateRails();
@@ -3793,12 +4328,15 @@ document.addEventListener('click', e => {
   if(cardEl){
     const textEl = cardEl.querySelector('.card-text');
     if(t.closest('button') || (textEl && textEl.isContentEditable)) return;
-    if(e.altKey && !e.shiftKey && !vmods.shift){
+    if(isMod('m_copy', e) && !vmods.shift){
       e.preventDefault(); e.stopPropagation();
-      copyCardText(cardEl.dataset.id);
+      if(selected.size > 1 && selected.has(cardEl.dataset.id)){
+        const els = [...document.querySelectorAll('.column .card.selected')];
+        copyTexts(els.map(x => { const f = findCard(x.dataset.id); return f ? f.card.text : ''; }));
+      } else copyCardText(cardEl.dataset.id);
       return;
     }
-    if((e.shiftKey || vmods.shift) && !e.altKey && cardEl.closest('.column')){
+    if((isMod('m_select', e) || vmods.shift) && cardEl.closest('.column')){
       e.preventDefault(); e.stopPropagation();
       const id = cardEl.dataset.id;
       if(selected.has(id)) selected.delete(id); else selected.add(id);
@@ -3808,10 +4346,27 @@ document.addEventListener('click', e => {
     return;
   }
   if(t.closest('.mod-bar')) return;
+  if(isMod('m_copy', e) && !vmods.shift){
+    const colEl = t.closest('.column');
+    if(colEl && !t.closest('button') && !t.closest('[contenteditable="true"]')){
+      e.preventDefault(); e.stopPropagation();
+      copyColumnText(colEl.dataset.id);
+      return;
+    }
+  }
+  if(isMod('m_addcol', e) && !vmods.shift && t.closest('.workspace') &&
+     !t.closest('.card,button,input,textarea,[contenteditable="true"],.rail,.pin-sep,.modal,.palette,.side-panel')){
+    e.preventDefault(); e.stopPropagation();
+    const col = newColumnObj();
+    const drop = getColumnDrop(e);
+    placeColumn(col, drop);
+    commit('Добавлена колонка');
+    return;
+  }
   clearSelection();
 }, true);
 document.addEventListener('keydown', e => {
-  if(e.key === 'Escape' && selected.size && !isTextField(e.target) && !modal.classList.contains('open')) clearSelection();
+  if(matchHk('deselect', e) && selected.size && !isTextField(e.target) && !modal.classList.contains('open') && !$('hkModal').classList.contains('open')) clearSelection();
 });
 
 /* ---- Alt+X (or the scissors button) while editing a card: the selected text is cut out into a new card right after it ---- */
@@ -3840,7 +4395,7 @@ function splitSelection(textEl){
   return true;
 }
 document.addEventListener('keydown', e => {
-  if(!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || hotKey(e) !== 'x') return;
+  if($('hkModal').classList.contains('open') || !matchHk('split', e)) return;
   const textEl = e.target instanceof Element ? e.target.closest('.card-text') : null;
   if(textEl && splitSelection(textEl)) e.preventDefault();
 });
@@ -4195,8 +4750,8 @@ function fireDnd(type, target, x, y){
   Object.defineProperties(ev, {
     dataTransfer: { value: td && td.dt },
     clientX: { value: x }, clientY: { value: y },
-    ctrlKey: { value: vmods.ctrl }, metaKey: { value: false },
-    altKey: { value: vmods.alt }, shiftKey: { value: false }
+    ctrlKey: { value: vmodsNow().ctrl }, metaKey: { value: false },
+    altKey: { value: vmodsNow().alt }, shiftKey: { value: vmodsNow().shift }
   });
   target.dispatchEvent(ev);
   return ev;
