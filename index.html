@@ -493,7 +493,7 @@ html[data-touch] .toasts{left:12px;right:12px;bottom:auto;top:calc(70px*var(--u)
 .exp-item span{color:var(--muted);font-weight:500;font-size:calc(11.5px*var(--u))}
 .exp-item:hover{background:color-mix(in srgb,var(--accent) 9%,transparent)}
 
-/* ===== v3.4: Android ===== */
+/* ===== v3.5: Android ===== */
 html.no-panel-anim .side-panel{transition:none !important}
 .android-only{display:none}
 html[data-platform=android] .android-only{display:inline-block}
@@ -536,6 +536,21 @@ html[data-platform=android] .topbar{justify-content:center}
 html[data-platform=android] .topbar .spacer{display:none}
 html[data-platform=android] .tools>:first-child{margin-left:auto}
 html[data-platform=android] .tools>:last-child{margin-right:auto}
+/* landscape: the top bar is ONE row (scrolls sideways if needed); the search field shrinks to a minimum, then turns into an icon and unfolds on tap */
+html[data-platform=android][data-orient=landscape] .topbar{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+html[data-platform=android][data-orient=landscape] .topbar::-webkit-scrollbar{display:none}
+html[data-platform=android][data-orient=landscape] .topbar>*{flex-shrink:0}
+html[data-platform=android][data-orient=landscape] .topbar>.search-wrap{flex:1 1 calc(180px*var(--u));min-width:calc(110px*var(--u));max-width:calc(340px*var(--u));flex-shrink:1}
+html[data-platform=android][data-orient=landscape] .topbar>.proj{flex:0 0 auto}
+html[data-platform=android][data-orient=landscape] .topbar>.tools{flex:0 0 auto;order:0;overflow:visible;padding:0}
+html[data-platform=android][data-orient=landscape] .search-wrap.sc{flex:0 0 auto;width:calc(34px*var(--u));min-width:0;max-width:none;transition:width .32s var(--ease)}
+html[data-platform=android][data-orient=landscape] .search-wrap.sc.open{width:calc(260px*var(--u))}
+html[data-platform=android][data-orient=landscape] .search-wrap.sc input{transition:padding .32s var(--ease),border-color .2s,box-shadow .2s}
+html[data-platform=android][data-orient=landscape] .search-wrap.sc:not(.open) input{padding:0;color:transparent;caret-color:transparent;cursor:pointer}
+html[data-platform=android][data-orient=landscape] .search-wrap.sc:not(.open) input::placeholder{color:transparent}
+html[data-platform=android][data-orient=landscape] .search-wrap.sc .search-ico{transition:left .32s var(--ease)}
+html[data-platform=android][data-orient=landscape] .search-wrap.sc:not(.open) .search-ico{left:calc(9px*var(--u))}
+html[data-platform=android][data-orient=landscape] .search-wrap.fitting,html[data-platform=android][data-orient=landscape] .search-wrap.fitting :is(input,.search-ico){transition:none !important}
 html[data-platform=android][data-fs][data-orient=portrait] .topbar{padding-top:max(env(safe-area-inset-top,0px),30px)}
 html[data-platform=android][data-fs][data-orient=landscape] .topbar{padding-top:env(safe-area-inset-top,0px)}
 /* vertical view, device in portrait: two columns (the double-pinned one + the reading column) fill the screen exactly */
@@ -739,7 +754,7 @@ const TOUCH_UI = (function(){
 })();
 if(TOUCH_UI) document.documentElement.dataset.touch = '1';
 if(IS_ANDROID) document.documentElement.dataset.platform = 'android';
-/* v3.4: device orientation (the real screen orientation, so the on-screen keyboard does not flip it) */
+/* v3.5: device orientation (the real screen orientation, so the on-screen keyboard does not flip it) */
 function isPortrait(){
   try{ if(screen.orientation && screen.orientation.type) return screen.orientation.type.indexOf('portrait') === 0; }catch(_){}
   try{ if(window.matchMedia) return matchMedia('(orientation: portrait)').matches; }catch(_){}
@@ -798,7 +813,7 @@ const vmods = { shift:false, alt:false, ctrl:false };
 
 /* ---------------- HOTKEYS (v3.1) ---------------- */
 /* ВАЖНО: при каждом изменении файла обновляйте APP_VERSION (и имя файла) */
-const APP_VERSION = '3.4';
+const APP_VERSION = '3.5';
 $('appVer').textContent = 'v' + APP_VERSION;
 const HK_DEFS = [
   { sec:'Клавиатура', id:'undo',     def:'Ctrl+Z',       txt:'Отменить действие' },
@@ -3838,7 +3853,7 @@ applyRail();
 const VIEW_KEY = 'noemcards.view';
 let viewV = false;
 try{ const sv = localStorage.getItem(VIEW_KEY); viewV = sv ? sv === 'v' : (TOUCH_UI && Math.min(innerWidth, innerHeight) < 700); }catch(_){}
-if(IS_ANDROID) viewV = isPortrait();   /* v3.4, Android: vertical view in portrait, horizontal in landscape (can still be switched by hand) */
+if(IS_ANDROID) viewV = isPortrait();   /* v3.5, Android: vertical view in portrait, horizontal in landscape (can still be switched by hand) */
 /* vertical view: the border between the pinned and the ordinary part can be dragged; double click returns the automatic height */
 const VSPLIT_KEY = 'noemcards.vsplit';
 let vSplit = null;
@@ -4951,8 +4966,42 @@ if(TOUCH_UI){
 }
 
 /* ============================================================
-   v3.4: ANDROID  (everything below works only on Android)
+   v3.5: ANDROID  (everything below works only on Android)
    ============================================================ */
+/* landscape top bar: one row; when it does not fit even with the narrowest search field, the field becomes an icon (.sc) that unfolds (.open) on tap */
+if(IS_ANDROID){
+  const tbar = document.querySelector('.topbar');
+  const isLand = () => document.documentElement.dataset.orient === 'landscape';
+  const fitTopbar = () => {
+    searchWrap.classList.add('fitting');
+    searchWrap.classList.remove('sc');
+    let need = false;
+    if(isLand()) need = tbar.scrollWidth > tbar.clientWidth + 1;
+    searchWrap.classList.toggle('sc', need);
+    void searchWrap.offsetWidth;                 /* apply the new state without a transition */
+    searchWrap.classList.remove('fitting');
+  };
+  const syncSearchOpen = () => {
+    if(searchWrap.classList.contains('open') && !searchInput.value && document.activeElement !== searchInput) searchWrap.classList.remove('open');
+  };
+  searchInput.addEventListener('focus', () => {
+    searchWrap.classList.add('open');
+    if(searchWrap.classList.contains('sc')) tbar.scrollTo({ left:0, behavior:'smooth' });
+  });
+  searchInput.addEventListener('blur', () => setTimeout(syncSearchOpen, 0));
+  new MutationObserver(syncSearchOpen).observe(searchWrap, { attributes:true, attributeFilter:['class'] });
+  new MutationObserver(fitTopbar).observe(document.documentElement, { attributes:true, attributeFilter:['data-orient','data-fs'] });
+  if(window.ResizeObserver){
+    const ro = new ResizeObserver(fitTopbar);
+    [tbar, tbar.querySelector('.brand'), tbar.querySelector('.proj'), tbar.querySelector('.tools')].forEach(el => el && ro.observe(el));
+  }
+  window.addEventListener('resize', fitTopbar);
+  window.addEventListener('orientationchange', () => setTimeout(fitTopbar, 200));
+  window.addEventListener('load', fitTopbar);
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(fitTopbar);
+  document.getElementById('projName').addEventListener('input', () => requestAnimationFrame(fitTopbar));
+  fitTopbar();
+}
 let menuAnchor = null;      /* the "⋮" button a menu item was chosen from: the colour palette opens next to it */
 let ctxEl = null, ctxBack = null, ctxFrom = null;
 function closeCtx(){
