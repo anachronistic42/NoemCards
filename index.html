@@ -493,7 +493,7 @@ html[data-touch] .toasts{left:12px;right:12px;bottom:auto;top:calc(70px*var(--u)
 .exp-item span{color:var(--muted);font-weight:500;font-size:calc(11.5px*var(--u))}
 .exp-item:hover{background:color-mix(in srgb,var(--accent) 9%,transparent)}
 
-/* ===== v3.3: Android ===== */
+/* ===== v3.4: Android ===== */
 html.no-panel-anim .side-panel{transition:none !important}
 .android-only{display:none}
 html[data-platform=android] .android-only{display:inline-block}
@@ -527,7 +527,15 @@ html[data-platform=android] .trash-dock.icons .badge{position:absolute;top:calc(
 html[data-platform=android] .side-panel{padding-bottom:calc(60px*var(--u) + env(safe-area-inset-bottom,0px))}
 html[data-platform=android][data-touch] .toasts{left:12px}
 /* the camera cut-out: in full screen the top bar gets some empty space above it */
-html[data-platform=android] .app{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+/* landscape: the top bar itself reaches the screen edges (under the cut-out), only its content is shifted by the safe area; the workspace gets the side insets */
+html[data-platform=android] .workspace{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+html[data-platform=android] .topbar{--tbx:calc(16px*var(--u));padding-left:calc(var(--tbx) + env(safe-area-inset-left,0px));padding-right:calc(var(--tbx) + env(safe-area-inset-right,0px))}
+@media (max-width:900px){html[data-platform=android] .topbar{--tbx:calc(10px*var(--u))}}
+/* wrapped top bar items are centred */
+html[data-platform=android] .topbar{justify-content:center}
+html[data-platform=android] .topbar .spacer{display:none}
+html[data-platform=android] .tools>:first-child{margin-left:auto}
+html[data-platform=android] .tools>:last-child{margin-right:auto}
 html[data-platform=android][data-fs][data-orient=portrait] .topbar{padding-top:max(env(safe-area-inset-top,0px),30px)}
 html[data-platform=android][data-fs][data-orient=landscape] .topbar{padding-top:env(safe-area-inset-top,0px)}
 /* vertical view, device in portrait: two columns (the double-pinned one + the reading column) fill the screen exactly */
@@ -731,7 +739,7 @@ const TOUCH_UI = (function(){
 })();
 if(TOUCH_UI) document.documentElement.dataset.touch = '1';
 if(IS_ANDROID) document.documentElement.dataset.platform = 'android';
-/* v3.3: device orientation (the real screen orientation, so the on-screen keyboard does not flip it) */
+/* v3.4: device orientation (the real screen orientation, so the on-screen keyboard does not flip it) */
 function isPortrait(){
   try{ if(screen.orientation && screen.orientation.type) return screen.orientation.type.indexOf('portrait') === 0; }catch(_){}
   try{ if(window.matchMedia) return matchMedia('(orientation: portrait)').matches; }catch(_){}
@@ -790,7 +798,7 @@ const vmods = { shift:false, alt:false, ctrl:false };
 
 /* ---------------- HOTKEYS (v3.1) ---------------- */
 /* ВАЖНО: при каждом изменении файла обновляйте APP_VERSION (и имя файла) */
-const APP_VERSION = '3.3';
+const APP_VERSION = '3.4';
 $('appVer').textContent = 'v' + APP_VERSION;
 const HK_DEFS = [
   { sec:'Клавиатура', id:'undo',     def:'Ctrl+Z',       txt:'Отменить действие' },
@@ -3830,7 +3838,7 @@ applyRail();
 const VIEW_KEY = 'noemcards.view';
 let viewV = false;
 try{ const sv = localStorage.getItem(VIEW_KEY); viewV = sv ? sv === 'v' : (TOUCH_UI && Math.min(innerWidth, innerHeight) < 700); }catch(_){}
-if(IS_ANDROID) viewV = isPortrait();   /* v3.3, Android: vertical view in portrait, horizontal in landscape (can still be switched by hand) */
+if(IS_ANDROID) viewV = isPortrait();   /* v3.4, Android: vertical view in portrait, horizontal in landscape (can still be switched by hand) */
 /* vertical view: the border between the pinned and the ordinary part can be dragged; double click returns the automatic height */
 const VSPLIT_KEY = 'noemcards.vsplit';
 let vSplit = null;
@@ -4943,7 +4951,7 @@ if(TOUCH_UI){
 }
 
 /* ============================================================
-   v3.3: ANDROID  (everything below works only on Android)
+   v3.4: ANDROID  (everything below works only on Android)
    ============================================================ */
 let menuAnchor = null;      /* the "⋮" button a menu item was chosen from: the colour palette opens next to it */
 let ctxEl = null, ctxBack = null, ctxFrom = null;
