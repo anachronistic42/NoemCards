@@ -813,7 +813,7 @@ const vmods = { shift:false, alt:false, ctrl:false };
 
 /* ---------------- HOTKEYS (v3.1) ---------------- */
 /* ВАЖНО: при каждом изменении файла обновляйте APP_VERSION (и имя файла) */
-const APP_VERSION = '3.5';
+const APP_VERSION = '3.7';
 $('appVer').textContent = 'v' + APP_VERSION;
 const HK_DEFS = [
   { sec:'Клавиатура', id:'undo',     def:'Ctrl+Z',       txt:'Отменить действие' },
@@ -4742,6 +4742,7 @@ function toHtmlApp(){
   const tag = '<scr' + 'ipt id="noem-embedded" type="application/json">' + payload + '</scr' + 'ipt>\n';
   if(!APP_SRC.includes(open)) throw new Error('не найден основной скрипт');
   let html = APP_SRC.replace(open, () => tag + open);
+  html = html.replace(/<link[^>]*href="fonts\.css"[^>]*>/, () => '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&display=swap">');
   html = html.replace(/<title>[\s\S]*?<\/title>/, () => '<title>' + esc(state.name || DEFAULT_NAME) + ' — Noem/cards</title>');
   return html;
 }
@@ -5120,6 +5121,203 @@ if(IS_ANDROID){
     }
     lastTap = { id, t: now, x: e.clientX, y: e.clientY };
   }, true);
+}
+
+
+/* ============================================================
+   v3.7: ANDROID APP (APK). Works only inside the app, where window.NoemNative exists.
+   ============================================================ */
+if(window.NoemNative){
+  const waits = new Map(); let seq = 0;
+  window.__noemCb = (id, ok, val) => {
+    const w = waits.get(id); if(!w) return; waits.delete(id);
+    if(ok) w.res(val ? JSON.parse(val) : null);
+    else { const e = new Error(val); if(val === 'abort') e.name = 'AbortError'; w.rej(e); }
+  };
+  const call = (op, args) => new Promise((res, rej) => { const id = ++seq; waits.set(id, { res, rej }); NoemNative.call(id, op, JSON.stringify(args || {})); });
+  const b64 = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.onerror = () => rej(r.error); r.readAsDataURL(blob); });
+  const writeUri = async (uri, data) => call('write', { uri, data: await b64(new Blob([data])) });
+
+  /* file / folder handles on top of the Android Storage Access Framework */
+  const fileH = o => ({ kind:'file', name:o.name, uri:o.uri,
+    getFile: async () => ({ name:o.name, lastModified:o.lm || 0, size:o.size || 0, text: () => call('read', { uri:o.uri }) }),
+    createWritable: async () => { let d = ''; return { write: async x => { d = x; }, close: () => writeUri(o.uri, d) }; }
+  });
+  const dirH = o => ({ kind:'directory', name:o.name, uri:o.uri,
+    async *entries(){ for(const f of await call('list', { uri:o.uri })) yield [f.name, fileH(f)]; },
+    async getFileHandle(name, opt){
+      let f = (await call('list', { uri:o.uri })).find(x => x.name === name);
+      if(!f){ if(!(opt && opt.create)) throw Object.assign(new Error('файл не найден'), { name:'NotFoundError' }); f = await call('create', { uri:o.uri, name }); }
+      return fileH(f);
+    },
+    queryPermission: async () => (await call('perm', { uri:o.uri })) ? 'granted' : 'denied',
+    requestPermission: async () => (await call('perm', { uri:o.uri })) ? 'granted' : 'denied',
+    resolve: async h => { const f = (await call('list', { uri:o.uri })).find(x => x.id === h.uri.split('/document/').pop()); return f ? [f.name] : null; }
+  });
+  window.showDirectoryPicker = async () => dirH(await call('pickDir'));
+  window.showOpenFilePicker = async () => [fileH(await call('pickOpen'))];
+  window.showSaveFilePicker = async opt => fileH(await call('pickSave', { name:opt.suggestedName, uri: dirHandle ? dirHandle.uri : '' }));
+
+  const DIR = 'noem.app.dir';
+  const jget = k => { try{ return JSON.parse(localStorage.getItem(k)); }catch(_){ return null; } };
+  idbGet = async () => { const o = jget(DIR); return o ? dirH(o) : null; };
+  idbSet = async (k, h) => { localStorage.removeItem('noem.sync'); localStorage.setItem(DIR, JSON.stringify({ name:h.name, uri:h.uri })); };
+  idbDel = async () => { localStorage.removeItem('noem.sync'); localStorage.removeItem(DIR); };
+
+  /* export goes through the system "save file" dialog */
+  downloadBlob = download = async (name, blob) => {
+    try{
+      const data = await b64(blob instanceof Blob ? blob : new Blob([blob]));
+      const f = await call('pickSave', { name, uri: dirHandle ? dirHandle.uri : '' });
+      await call('write', { uri:f.uri, data });
+      toast('Сохранено: ' + f.name);
+    }catch(err){ if(err.name !== 'AbortError') toast('Ошибка: ' + err.message, true); }
+  };
+  Object.defineProperty(navigator, 'clipboard', { configurable:true, value:{
+    writeText: t => call('copy', { text:t }), readText: () => call('paste')
+  }});
+
+  /* the system "Back" button closes whatever is open; false = nothing to close, the app is minimised */
+  window.noemBack = () => {
+    const a = document.activeElement;
+    if(ctxEl){ closeCtx(); return true; }
+    if(modalDone){ modalDone(false); return true; }
+    const m = document.querySelector('.modal.open');
+    if(m){ const b = m.querySelector('#pickCancel, #hkClose'); if(b) b.click(); else m.classList.remove('open'); return true; }
+    if(a && (a.isContentEditable || /^(INPUT|TEXTAREA)$/.test(a.tagName))){ a.blur(); return true; }
+    const p = document.querySelector('.bg-pop.open');
+    if(p){ p.classList.remove('open'); return true; }
+    const s = document.querySelector('.side-panel.open');
+    if(s){ const x = s.querySelector('.panel-head button[title="Закрыть"]'); if(x) x.click(); else s.classList.remove('open'); return true; }
+    return false;
+  };
+
+  /* the app is always full screen: no button */
+  btnFs.remove();
+  document.documentElement.setAttribute('data-fs', '');
+  document.querySelectorAll('#setPop .save-note')[1].textContent = 'Приложение не собирает ваши данные, все файлы находятся на вашем устройстве. При удалении приложения или очистке его данных пропадёт всё, что не сохранено в папку.';
+}
+
+/* ============================================================
+   v3.7: SAFE SYNC with the permanent folder (computer and Android)
+   ============================================================ */
+{
+  /* what is remembered between launches */
+  const SYNC = 'noem.sync' + KEY_SFX, UNSAVED = 'noem.unsaved' + KEY_SFX;
+  const DEVICE = window.NoemNative ? 'телефон' : 'компьютер';
+  let mem = null;   /* the file version this window has seen: kept per window, so two tabs do not mislead each other */
+  const jget = k => { try{ return JSON.parse(localStorage.getItem(k)); }catch(_){ return null; } };
+  const hash = s => { let h = 2166136261; for(let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return (h >>> 0) + ':' + s.length; };
+  const noBg = sig => { const o = JSON.parse(sig); delete o.bg; return hash(JSON.stringify(o)); };
+  const bind = (name, text, sig) => { mem = { name, disk:hash(text), local:noBg(sig) }; localStorage.setItem(SYNC, JSON.stringify(mem)); localStorage.removeItem(UNSAVED); };
+  const unbind = () => { mem = null; localStorage.removeItem(SYNC); localStorage.setItem(UNSAVED, '1'); };
+  const baseApply = applyLoaded, baseNew = newProject, baseOpenFolder = openFromFolder;
+  applyLoaded = (text, name) => { const prev = state; baseApply(text, name); if(state !== prev) unbind(); };
+  newProject = async () => { const prev = state; await baseNew(); if(state !== prev) unbind(); };
+
+  /* all folder reads and writes go one after another */
+  let chain = Promise.resolve();
+  const queued = fn => { const p = chain.then(fn); chain = p.catch(() => {}); return p; };
+  const readName = async name => {
+    try{ const f = await (await dirHandle.getFileHandle(name)).getFile(); return { text: await f.text() }; }
+    catch(e){ if(e.name === 'NotFoundError') return null; throw e; }
+  };
+  const valid = t => { try{ normalize(JSON.parse(t)); return true; }catch(_){ return false; } };
+  const take = (name, text, note) => {
+    const prev = state;
+    applyLoaded(text, name);
+    if(state === prev) return;
+    fileHandle = null; folderFileName = name; folderReady = true; folderSig = sigNow(); folderDirty = false;
+    bind(name, text, folderSig);
+    updateFolderUI();
+    if(note) toast(note);
+  };
+  const writeFile = async (name, text) => {
+    const w = await (await dirHandle.getFileHandle(name, { create:true })).createWritable();
+    await w.write(text);
+    await w.close();
+  };
+  const put = async name => {
+    const sig = sigNow(), text = JSON.stringify(serialize(), null, 2);
+    await writeFile(name, text);
+    folderFileName = name; folderReady = true; folderSig = sig; folderDirty = false; folderErrShown = false;
+    bind(name, text, sig);
+    setFileName(name); updateFolderUI();
+  };
+  /* both sides changed: the phone's version is kept as a separate copy, the file from the folder is opened */
+  const conflict = async (name, diskText) => {
+    const d = new Date(), p = n => String(n).padStart(2, '0');
+    const copy = await uniqueFolderName(name.replace(/\.noemcards$/i, '') + ' (' + DEVICE + ' ' + p(d.getDate()) + '.' + p(d.getMonth() + 1) + ' ' + p(d.getHours()) + '-' + p(d.getMinutes()) + ')');
+    await writeFile(copy, JSON.stringify(serialize(), null, 2));
+    take(name, diskText);
+    askModal({ title:'Две версии проекта', text:'Файл изменён на другом устройстве, а здесь тоже были правки. Открыта версия из папки, ваши правки сохранены рядом: «' + copy + '».', ok:'Понятно', cancel:'Закрыть' });
+  };
+  /* compares the current project with its file; write = also save local changes */
+  const syncNow = write => queued(async () => {
+    if(!dirHandle || !folderReady || !folderFileName || dragState || !await dirPerm(false)) return;
+    const name = folderFileName, r = await readName(name);
+    if(name !== folderFileName) return;
+    if(!r){ folderReady = false; folderFileName = null; unbind(); toast('Файл «' + name + '» исчез из папки. Нажмите «Сохранить», чтобы записать заново', true); return; }
+    if(!mem || mem.name !== name) bind(name, r.text, folderSig || sigNow());
+    const b = mem;
+    const dirty = sigNow() !== folderSig;
+    if(hash(r.text) !== b.disk){
+      if(!valid(r.text)) return;   /* still being synchronised: try again later */
+      if(document.activeElement && document.activeElement.isContentEditable) document.activeElement.blur();
+      if(sigNow() !== folderSig) await conflict(name, r.text);
+      else take(name, r.text, 'Обновлено из папки');
+    } else if(write && dirty) await put(name);
+  });
+  writeToFolder = async silent => {
+    if(!dirHandle) return false;
+    if(!await dirPerm(!silent)){ if(silent) return false; throw new Error('нет доступа к папке'); }
+    /* access was granted late: first reconcile with the file used last time, do not create a duplicate */
+    if(!folderFileName && jget(SYNC)) await openFromFolder(true);
+    if(folderFileName && folderReady){ await syncNow(true); if(!silent) folderDirty = sigNow() !== folderSig; return folderFileName || false; }
+    return queued(async () => { await put(await uniqueFolderName(safeFileBase())); return folderFileName; });
+  };
+  loadFolderFile = async name => {
+    try{
+      const r = await readName(name);
+      if(!r || !valid(r.text)) throw new Error('файл пуст или повреждён');
+      take(name, r.text);
+      return true;
+    }catch(err){ toast('Не удалось открыть из папки: ' + err.message, true); return false; }
+  };
+  openFromFolder = async startup => {
+    if(!startup) return baseOpenFolder(false);
+    const b = jget(SYNC);
+    if(!b){
+      if(localStorage.getItem(UNSAVED)) toast('Текущий проект ещё не сохранён в папку');
+      else await baseOpenFolder(true);
+      return;
+    }
+    try{
+      const r = await readName(b.name);
+      if(!r){ unbind(); toast('Файл «' + b.name + '» не найден в папке', true); return; }
+      const dirty = noBg(sigNow()) !== b.local;
+      if(!valid(r.text)) throw new Error('файл пуст или повреждён');
+      if(!dirty) take(b.name, r.text);
+      else if(hash(r.text) !== b.disk) await conflict(b.name, r.text);
+      else {   /* the app was closed before the last edits reached the folder */
+        if(!state.bg) state.bg = normalize(JSON.parse(r.text)).bg;
+        applyBg();
+        folderFileName = b.name; setFileName(b.name);
+        await put(b.name);
+      }
+    }catch(err){ toast('Не удалось прочитать папку: ' + err.message, true); }
+  };
+  const quiet = write => syncNow(write).catch(err => { if(!folderErrShown){ folderErrShown = true; toast('Синхронизация с папкой: ' + err.message, true); } });
+  const baseSaveAs = saveAs;
+  saveAs = async a => { await baseSaveAs(a); mem = null; };
+  window.noemResume = () => quiet(true);
+  window.noemPause = () => { clearTimeout(saveTimer); writeLocal(); quiet(true); };
+  setInterval(() => { if(!document.hidden) quiet(false); }, 5000);
+  setInterval(() => quiet(true), 15000);
+  window.addEventListener('focus', () => quiet(true));
+  window.addEventListener('blur', () => quiet(true));
+  document.addEventListener('visibilitychange', () => quiet(true));
+
 }
 
 /* ---------------- INIT ---------------- */
