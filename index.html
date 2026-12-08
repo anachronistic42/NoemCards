@@ -565,6 +565,23 @@ html[data-platform=android][data-orient=portrait][data-view=vertical] .col-heade
 /* archive and trash: at most one column wide, they slide in from the left */
 html[data-platform=android][data-orient=portrait][data-view=vertical] :is(#archivePanel,#trashPanel){left:0;right:auto;width:var(--vcolA);padding-left:calc(8px*var(--u));padding-right:calc(8px*var(--u));transform:translateX(-105%);border-left:none;border-right:1px solid var(--border);box-shadow:calc(20px*var(--u)) 0 calc(50px*var(--u)) calc(-24px*var(--u)) rgba(50,40,110,.3)}
 html[data-platform=android][data-orient=portrait][data-view=vertical] :is(#archivePanel,#trashPanel).open{transform:none}
+/* ===== v3.8: Android ===== */
+.lock-row{display:flex;align-items:flex-end;gap:calc(8px*var(--u))}
+.lock-row>.sl{flex:1 1 auto;min-width:0}
+.lock-btn{flex:0 0 auto;width:calc(40px*var(--u));height:calc(40px*var(--u));padding:0}
+.lock-btn svg{width:calc(18px*var(--u));height:calc(18px*var(--u));fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;display:block;margin:auto}
+.lock-btn.unlocked{color:var(--accent);border-color:var(--accent)}
+.lock-row input:disabled,#btnUiReset:disabled{opacity:.35}
+.set-close{display:none}
+html[data-platform=android][data-orient=portrait] #setPop{top:0;bottom:0;left:0;right:auto;width:min(calc(340px*var(--u)),calc(100vw - 40px));max-height:none;border-radius:0;border-width:0 1px 0 0;z-index:62;opacity:1;transform:translateX(-105%);transition:transform .55s var(--ease),visibility .55s;padding-top:max(env(safe-area-inset-top,0px),30px);padding-bottom:calc(24px*var(--u) + env(safe-area-inset-bottom,0px))}
+html[data-platform=android][data-orient=portrait] #setPop.open{transform:none}
+html[data-platform=android][data-orient=portrait] #setPop>*{flex-shrink:0}
+html[data-platform=android][data-orient=portrait] .set-close{display:inline-flex}
+/* portrait top bar: name, search and project are always one row, the search field takes what is left */
+html[data-platform=android][data-orient=portrait] .topbar{display:grid;grid-template-columns:auto minmax(calc(34px*var(--u)),1fr) fit-content(calc(150px*var(--u)));height:auto}
+html[data-platform=android][data-orient=portrait] .topbar>.search-wrap{min-width:0;width:100%;max-width:none}
+html[data-platform=android][data-orient=portrait] .topbar>.proj{min-width:0;max-width:100%}
+html[data-platform=android][data-orient=portrait] .topbar>.tools{grid-column:1/-1;min-width:0}
 </style>
 </head>
 <body>
@@ -813,7 +830,7 @@ const vmods = { shift:false, alt:false, ctrl:false };
 
 /* ---------------- HOTKEYS (v3.1) ---------------- */
 /* ВАЖНО: при каждом изменении файла обновляйте APP_VERSION (и имя файла) */
-const APP_VERSION = '3.7';
+const APP_VERSION = '3.8';
 $('appVer').textContent = 'v' + APP_VERSION;
 const HK_DEFS = [
   { sec:'Клавиатура', id:'undo',     def:'Ctrl+Z',       txt:'Отменить действие' },
@@ -5318,6 +5335,36 @@ if(window.NoemNative){
   window.addEventListener('blur', () => quiet(true));
   document.addEventListener('visibilitychange', () => quiet(true));
 
+}
+
+
+/* v3.8 (Android): sliders of the interface size are locked against accidental touches; a close button for the settings panel */
+if(IS_ANDROID){
+  const svg = open => '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="' + (open ? 'M8 11V8a4 4 0 0 1 7.5-2' : 'M8 11V8a4 4 0 0 1 8 0v3') + '"/></svg>';
+  const locks = ['uiScale', 'colW'].map(id => {
+    const input = $(id), label = input.closest('label');
+    const row = document.createElement('div'), btn = document.createElement('button');
+    row.className = 'lock-row';
+    btn.type = 'button'; btn.className = 'btn lock-btn';
+    label.before(row);
+    row.append(label, btn);
+    const set = open => {
+      input.disabled = !open;
+      btn.innerHTML = svg(open);
+      btn.title = open ? 'Заблокировать' : 'Разблокировать';
+      btn.classList.toggle('unlocked', open);
+      $('btnUiReset').disabled = $('uiScale').disabled !== false && $('colW').disabled !== false;
+    };
+    btn.addEventListener('click', () => set(input.disabled));
+    return set;
+  });
+  locks.forEach(set => set(false));
+  const pop = $('setPop');
+  new MutationObserver(() => { if(!pop.classList.contains('open')) locks.forEach(set => set(false)); }).observe(pop, { attributes:true, attributeFilter:['class'] });
+  const x = document.createElement('button');
+  x.type = 'button'; x.className = 'mini set-close'; x.title = 'Закрыть'; x.innerHTML = icon('x');
+  x.addEventListener('click', () => pop.classList.remove('open'));
+  pop.querySelector('.set-head').append(x);
 }
 
 /* ---------------- INIT ---------------- */
