@@ -725,7 +725,7 @@ const vmods = { shift:false, alt:false, ctrl:false };
 
 /* ---------------- HOTKEYS (v3.1) ---------------- */
 /* ВАЖНО: при каждом изменении файла обновляйте APP_VERSION (и имя файла) */
-const APP_VERSION = '3.1';
+const APP_VERSION = '3.2';
 $('appVer').textContent = 'v' + APP_VERSION;
 const HK_DEFS = [
   { sec:'Клавиатура', id:'undo',     def:'Ctrl+Z',       txt:'Отменить действие' },
@@ -2505,15 +2505,14 @@ function getColumnDrop(e){
   return { area, container, index, ref };
 }
 function placeColPH(container, ref){
-  if(colPH.parentNode === container && colPH.nextElementSibling === ref) return;
+  /* last position (ref = null): the placeholder sits before the "+ column" button, so compare against that,
+     otherwise the early-out never fires and the placeholder is re-inserted (and its fade-in restarted) on every dragover = flicker */
+  const next = ref || [...container.children].find(c => c.classList.contains('add-column')) || null;
+  if(colPH.parentNode === container && colPH.nextElementSibling === next) return;
   flipMove(() => {
     if(colPH.parentNode) colPH.remove();
-    if(ref) container.insertBefore(colPH, ref);
-    else {
-      const add = container.querySelector('.add-column');
-      if(add) container.insertBefore(colPH, add);
-      else container.appendChild(colPH);
-    }
+    if(next) container.insertBefore(colPH, next);
+    else container.appendChild(colPH);
   }, [colPH.parentNode, container]);
 }
 
