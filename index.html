@@ -582,6 +582,11 @@ html[data-platform=android][data-orient=portrait] .topbar{display:grid;grid-temp
 html[data-platform=android][data-orient=portrait] .topbar>.search-wrap{min-width:0;width:100%;max-width:none}
 html[data-platform=android][data-orient=portrait] .topbar>.proj{min-width:0;max-width:100%}
 html[data-platform=android][data-orient=portrait] .topbar>.tools{grid-column:1/-1;min-width:0}
+/* ===== v3.9: vertical view - the double-pinned block scrolls its cards like in the horizontal view ===== */
+:root[data-view=vertical] .pin-fixed>.column{max-height:100%}
+:root[data-view=vertical] .pin-fixed>.column>.cards{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;min-height:0;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--accent) 65%,transparent) transparent}
+:root[data-view=vertical] .pin-fixed>.group{height:auto;max-height:100%}
+:root[data-view=vertical] .pin-fixed>.group>.g-body{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--accent) 65%,transparent) transparent}
 </style>
 </head>
 <body>
@@ -830,7 +835,7 @@ const vmods = { shift:false, alt:false, ctrl:false };
 
 /* ---------------- HOTKEYS (v3.1) ---------------- */
 /* ВАЖНО: при каждом изменении файла обновляйте APP_VERSION (и имя файла) */
-const APP_VERSION = '3.8';
+const APP_VERSION = '3.9';
 $('appVer').textContent = 'v' + APP_VERSION;
 const HK_DEFS = [
   { sec:'Клавиатура', id:'undo',     def:'Ctrl+Z',       txt:'Отменить действие' },
