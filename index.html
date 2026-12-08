@@ -492,10 +492,60 @@ html[data-touch] .toasts{left:12px;right:12px;bottom:auto;top:calc(70px*var(--u)
 .exp-item b{font:700 calc(10.5px*var(--u)) var(--mono);letter-spacing:.08em;color:var(--accent);width:calc(42px*var(--u));flex:0 0 auto}
 .exp-item span{color:var(--muted);font-weight:500;font-size:calc(11.5px*var(--u))}
 .exp-item:hover{background:color-mix(in srgb,var(--accent) 9%,transparent)}
+
+/* ===== v3.3: Android ===== */
+html.no-panel-anim .side-panel{transition:none !important}
+.android-only{display:none}
+html[data-platform=android] .android-only{display:inline-block}
+html[data-platform=android] :is(#btnSave,#btnSaveAs,#btnOpen,#btnExport,#btnNew){display:none}
+/* popup menus ("Файл", "⋮" of a column and of a card) */
+.ctx-back{position:fixed;inset:0;z-index:200;background:transparent;touch-action:none}
+.ctx-menu{position:fixed;z-index:201;min-width:calc(210px*var(--u));max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow-y:auto;padding:calc(6px*var(--u));background:var(--panel);border:1px solid var(--border);border-radius:calc(14px*var(--u));box-shadow:var(--shadow-lg);animation:fadeIn .15s ease;display:flex;flex-direction:column;gap:2px}
+.ctx-item{display:flex;align-items:center;gap:calc(12px*var(--u));width:100%;min-height:calc(44px*var(--u));padding:0 calc(12px*var(--u));border:none;background:transparent;border-radius:calc(10px*var(--u));cursor:pointer;text-align:left;color:var(--text);font:600 calc(13.5px*var(--u)) var(--sans);-webkit-tap-highlight-color:transparent}
+.ctx-item:active{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.ctx-item.on{color:var(--accent)}
+.ctx-item.danger{color:var(--danger)}
+.ctx-item .ctx-ico{display:flex;flex:0 0 auto;width:calc(20px*var(--u));justify-content:center}
+.ctx-item .ctx-ico .i{width:calc(18px*var(--u));height:calc(18px*var(--u))}
+.ctx-item .ctx-lbl{flex:1 1 auto;min-width:0}
+/* "⋮" buttons */
+html[data-platform=android] .col-header .col-actions{opacity:1;gap:0}
+html[data-platform=android] .mini.more .i{width:calc(18px*var(--u));height:calc(18px*var(--u))}
+html[data-platform=android] .card-actions .mini.more{width:calc(36px*var(--u));height:calc(32px*var(--u))}
+html[data-platform=android][data-narrow] .col-header .col-actions{position:static;padding:0;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+/* bottom row: + / Выделять / Слить / Склеить / Вставить / Архив / Корзина */
+html[data-platform=android][data-touch] .trash-dock{left:calc(8px*var(--u));right:calc(8px*var(--u));bottom:max(calc(10px*var(--u)),env(safe-area-inset-bottom,0px));transform:none;gap:calc(4px*var(--u));z-index:61}
+html[data-platform=android] .trash-dock .trash-btn{position:relative;flex:0 0 auto}
+html[data-platform=android] .trash-dock .trash-btn.sq{width:calc(40px*var(--u))}
+html[data-platform=android] .trash-dock .trash-btn:not(.sq){padding:0 calc(12px*var(--u));gap:calc(6px*var(--u))}
+html[data-platform=android] .trash-dock .mod-bar{position:static;transform:none;flex:1 1 auto;min-width:0;max-width:none;height:calc(40px*var(--u));padding:calc(3px*var(--u));gap:calc(2px*var(--u));justify-content:flex-start;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+html[data-platform=android] .trash-dock .mod-bar::-webkit-scrollbar{display:none}
+html[data-platform=android] .trash-dock .mod-bar button{flex:0 0 auto;height:calc(32px*var(--u));padding:0 calc(5px*var(--u));font-size:calc(10px*var(--u));letter-spacing:0}
+html[data-platform=android] .trash-dock.icons .trash-btn:not(.sq){width:calc(40px*var(--u));padding:0;justify-content:center}
+html[data-platform=android] .trash-dock.icons .trash-btn:not(.sq)>span:not(.badge){display:none}
+html[data-platform=android] .trash-dock.icons .badge{position:absolute;top:calc(-5px*var(--u));right:calc(-4px*var(--u));min-width:calc(16px*var(--u));height:calc(16px*var(--u));line-height:calc(16px*var(--u));padding:0 calc(4px*var(--u));font-size:calc(9.5px*var(--u))}
+html[data-platform=android] .side-panel{padding-bottom:calc(60px*var(--u) + env(safe-area-inset-bottom,0px))}
+html[data-platform=android][data-touch] .toasts{left:12px}
+/* the camera cut-out: in full screen the top bar gets some empty space above it */
+html[data-platform=android] .app{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+html[data-platform=android][data-fs][data-orient=portrait] .topbar{padding-top:max(env(safe-area-inset-top,0px),30px)}
+html[data-platform=android][data-fs][data-orient=landscape] .topbar{padding-top:env(safe-area-inset-top,0px)}
+/* vertical view, device in portrait: two columns (the double-pinned one + the reading column) fill the screen exactly */
+html[data-platform=android][data-orient=portrait][data-view=vertical]{--vpad:calc(8px*var(--u));--vcolA:calc((100vw - 36px*var(--u) - 2px)/2)}
+html[data-platform=android][data-orient=portrait][data-view=vertical] .pin-fixed{width:calc(var(--vcolA) + 8px*var(--u));padding-left:calc(8px*var(--u));padding-right:0}
+html[data-platform=android][data-orient=portrait][data-view=vertical] .pin-fixed>:is(.column,.group){flex:0 0 var(--vcolA);width:var(--vcolA)}
+html[data-platform=android][data-orient=portrait][data-view=vertical] .board>.add-column{align-self:stretch;width:auto;flex:0 0 auto}
+html[data-platform=android][data-orient=portrait][data-view=vertical] .col-header{gap:calc(4px*var(--u));padding:calc(10px*var(--u)) calc(4px*var(--u)) calc(10px*var(--u)) calc(6px*var(--u))}
+html[data-platform=android][data-orient=portrait][data-view=vertical] .col-header .dot{display:none}
+html[data-platform=android][data-orient=portrait][data-view=vertical] .col-title{padding:calc(3px*var(--u)) calc(3px*var(--u));font-size:calc(11.5px*var(--u))}
+html[data-platform=android][data-orient=portrait][data-view=vertical] .col-header .mini.more{width:calc(30px*var(--u));height:calc(30px*var(--u))}
+/* archive and trash: at most one column wide, they slide in from the left */
+html[data-platform=android][data-orient=portrait][data-view=vertical] :is(#archivePanel,#trashPanel){left:0;right:auto;width:var(--vcolA);padding-left:calc(8px*var(--u));padding-right:calc(8px*var(--u));transform:translateX(-105%);border-left:none;border-right:1px solid var(--border);box-shadow:calc(20px*var(--u)) 0 calc(50px*var(--u)) calc(-24px*var(--u)) rgba(50,40,110,.3)}
+html[data-platform=android][data-orient=portrait][data-view=vertical] :is(#archivePanel,#trashPanel).open{transform:none}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></symbol><symbol id="i-redo" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></symbol><symbol id="i-history" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a1.6 1.6 0 0 0 1.6 1.5h6.8A1.6 1.6 0 0 0 17 19l1-12M9 7V4.5h6V7"/></symbol><symbol id="i-broom" viewBox="0 0 24 24"><path d="M19.5 4.5 12.5 11.5"/><path d="M9.5 11.5l3 3-3 5c-2.2.3-4.4-.3-5.5-1.2 1.6-.9 2.6-2.3 3.3-4.3z"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M9 4h6l-1 5 3 3v1.5H7V12l3-3z"/><path d="M12 13.5V20"/></symbol><symbol id="i-pin2" viewBox="0 0 24 24"><g transform="translate(-1.44 3.3) scale(.72)"><path d="M9 4h6l-1 5 3 3v1.5H7V12l3-3z"/><path d="M12 13.5V20"/></g><g transform="translate(8.16 3.3) scale(.72)"><path d="M9 4h6l-1 5 3 3v1.5H7V12l3-3z"/><path d="M12 13.5V20"/></g></symbol><symbol id="i-view-v" viewBox="0 0 24 24"><rect x="4" y="4.5" width="16" height="4" rx="1.4"/><rect x="4" y="10" width="16" height="4" rx="1.4"/><rect x="4" y="15.5" width="16" height="4" rx="1.4"/></symbol><symbol id="i-view-h" viewBox="0 0 24 24"><rect x="4" y="4" width="4" height="16" rx="1.4"/><rect x="10" y="4" width="4" height="16" rx="1.4"/><rect x="16" y="4" width="4" height="16" rx="1.4"/></symbol><symbol id="i-contrast" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor"/></symbol><symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-4.5 4 3.5 3-2.5 4 3.5"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-restore" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4.5v4h4"/></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M7 3.5h7l4 4V19a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5z"/><path d="M14 3.5V8h4"/></symbol><symbol id="i-inbox" viewBox="0 0 24 24"><path d="M4 13l2.5-7.5h11L20 13v5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18z"/><path d="M4 13h4.5l1 2.5h5l1-2.5H20"/></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V5M7.5 9.5 12 5l4.5 4.5M5 19h14"/></symbol><symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol><symbol id="i-shrink" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></symbol><symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><path d="M12.2 2h-.4a2 2 0 0 0-2 2v.2a2 2 0 0 1-1 1.7l-.4.2a2 2 0 0 1-2 0l-.2-.1a2 2 0 0 0-2.7.7l-.2.4a2 2 0 0 0 .7 2.7l.2.1a2 2 0 0 1 1 1.7v.5a2 2 0 0 1-1 1.7l-.2.1a2 2 0 0 0-.7 2.7l.2.4a2 2 0 0 0 2.7.7l.2-.1a2 2 0 0 1 2 0l.4.2a2 2 0 0 1 1 1.7V20a2 2 0 0 0 2 2h.4a2 2 0 0 0 2-2v-.2a2 2 0 0 1 1-1.7l.4-.2a2 2 0 0 1 2 0l.2.1a2 2 0 0 0 2.7-.7l.2-.4a2 2 0 0 0-.7-2.7l-.2-.1a2 2 0 0 1-1-1.7v-.5a2 2 0 0 1 1-1.7l.2-.1a2 2 0 0 0 .7-2.7l-.2-.4a2 2 0 0 0-2.7-.7l-.2.1a2 2 0 0 1-2 0l-.4-.2a2 2 0 0 1-1-1.7V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-split" viewBox="0 0 24 24"><circle cx="6" cy="6.5" r="2.3"/><circle cx="6" cy="17.5" r="2.3"/><path d="M8 8l12 9M8 16l12-9"/></symbol><symbol id="i-archive" viewBox="0 0 24 24"><path d="M3.5 5h17v4.5h-17z"/><path d="M5 9.5V18a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 18V9.5"/><path d="M10 13.5h4"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect x="6" y="5" width="12" height="15.5" rx="2"/><path d="M9.5 5V4a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v1"/><path d="M9.5 11h5M9.5 14.5h5"/></symbol><symbol id="i-dup" viewBox="0 0 24 24"><rect x="4" y="8" width="11.5" height="12" rx="2"/><path d="M8.5 4h9A2.5 2.5 0 0 1 20 6.5V16"/><path d="M9.75 11.5v5M7.25 14h5"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14"/></symbol></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></symbol><symbol id="i-redo" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></symbol><symbol id="i-history" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a1.6 1.6 0 0 0 1.6 1.5h6.8A1.6 1.6 0 0 0 17 19l1-12M9 7V4.5h6V7"/></symbol><symbol id="i-broom" viewBox="0 0 24 24"><path d="M19.5 4.5 12.5 11.5"/><path d="M9.5 11.5l3 3-3 5c-2.2.3-4.4-.3-5.5-1.2 1.6-.9 2.6-2.3 3.3-4.3z"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M9 4h6l-1 5 3 3v1.5H7V12l3-3z"/><path d="M12 13.5V20"/></symbol><symbol id="i-pin2" viewBox="0 0 24 24"><g transform="translate(-1.44 3.3) scale(.72)"><path d="M9 4h6l-1 5 3 3v1.5H7V12l3-3z"/><path d="M12 13.5V20"/></g><g transform="translate(8.16 3.3) scale(.72)"><path d="M9 4h6l-1 5 3 3v1.5H7V12l3-3z"/><path d="M12 13.5V20"/></g></symbol><symbol id="i-view-v" viewBox="0 0 24 24"><rect x="4" y="4.5" width="16" height="4" rx="1.4"/><rect x="4" y="10" width="16" height="4" rx="1.4"/><rect x="4" y="15.5" width="16" height="4" rx="1.4"/></symbol><symbol id="i-view-h" viewBox="0 0 24 24"><rect x="4" y="4" width="4" height="16" rx="1.4"/><rect x="10" y="4" width="4" height="16" rx="1.4"/><rect x="16" y="4" width="4" height="16" rx="1.4"/></symbol><symbol id="i-contrast" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor"/></symbol><symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-4.5 4 3.5 3-2.5 4 3.5"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-restore" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4.5v4h4"/></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M7 3.5h7l4 4V19a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5z"/><path d="M14 3.5V8h4"/></symbol><symbol id="i-inbox" viewBox="0 0 24 24"><path d="M4 13l2.5-7.5h11L20 13v5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18z"/><path d="M4 13h4.5l1 2.5h5l1-2.5H20"/></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V5M7.5 9.5 12 5l4.5 4.5M5 19h14"/></symbol><symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol><symbol id="i-shrink" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></symbol><symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><path d="M12.2 2h-.4a2 2 0 0 0-2 2v.2a2 2 0 0 1-1 1.7l-.4.2a2 2 0 0 1-2 0l-.2-.1a2 2 0 0 0-2.7.7l-.2.4a2 2 0 0 0 .7 2.7l.2.1a2 2 0 0 1 1 1.7v.5a2 2 0 0 1-1 1.7l-.2.1a2 2 0 0 0-.7 2.7l.2.4a2 2 0 0 0 2.7.7l.2-.1a2 2 0 0 1 2 0l.4.2a2 2 0 0 1 1 1.7V20a2 2 0 0 0 2 2h.4a2 2 0 0 0 2-2v-.2a2 2 0 0 1 1-1.7l.4-.2a2 2 0 0 1 2 0l.2.1a2 2 0 0 0 2.7-.7l.2-.4a2 2 0 0 0-.7-2.7l-.2-.1a2 2 0 0 1-1-1.7v-.5a2 2 0 0 1 1-1.7l.2-.1a2 2 0 0 0 .7-2.7l-.2-.4a2 2 0 0 0-2.7-.7l-.2.1a2 2 0 0 1-2 0l-.4-.2a2 2 0 0 1-1-1.7V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-split" viewBox="0 0 24 24"><circle cx="6" cy="6.5" r="2.3"/><circle cx="6" cy="17.5" r="2.3"/><path d="M8 8l12 9M8 16l12-9"/></symbol><symbol id="i-archive" viewBox="0 0 24 24"><path d="M3.5 5h17v4.5h-17z"/><path d="M5 9.5V18a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 18V9.5"/><path d="M10 13.5h4"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect x="6" y="5" width="12" height="15.5" rx="2"/><path d="M9.5 5V4a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v1"/><path d="M9.5 11h5M9.5 14.5h5"/></symbol><symbol id="i-dup" viewBox="0 0 24 24"><rect x="4" y="8" width="11.5" height="12" rx="2"/><path d="M8.5 4h9A2.5 2.5 0 0 1 20 6.5V16"/><path d="M9.75 11.5v5M7.25 14h5"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14"/></symbol><symbol id="i-dots" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.7" fill="currentColor" stroke="none"/></symbol></defs></svg>
 <div class="bg-layer" id="bgLayer"><div class="bg-img" id="bgImg"></div></div>
 <div class="app">
 
@@ -517,6 +567,7 @@ html[data-touch] .toasts{left:12px;right:12px;bottom:auto;top:calc(70px*var(--u)
         <button class="icon-btn" id="btnHistory" title="История"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-history"/></svg></button>
       </div>
       <span class="tool-sep"></span>
+      <button class="btn android-only" id="btnFile">Файл</button>
       <button class="btn" id="btnSave">Сохранить</button>
       <button class="btn" id="btnSaveAs">Сохранить как</button>
       <button class="btn" id="btnOpen">Открыть</button>
@@ -669,7 +720,7 @@ const EMBED = (function(){
 })();
 const KEY_SFX = EMBED ? '.' + EMBED.id : '';
 /* Android / touch screens: ?touch=1 or ?touch=0 in the address forces the mode */
-const IS_ANDROID = /Android/i.test(navigator.userAgent || '');
+const IS_ANDROID = /Android/i.test(navigator.userAgent || '') || (function(){ try{ return new URLSearchParams(location.search).get('android') === '1'; }catch(_){ return false; } })();
 const TOUCH_UI = (function(){
   try{
     const q = new URLSearchParams(location.search).get('touch');
@@ -680,6 +731,20 @@ const TOUCH_UI = (function(){
 })();
 if(TOUCH_UI) document.documentElement.dataset.touch = '1';
 if(IS_ANDROID) document.documentElement.dataset.platform = 'android';
+/* v3.3: device orientation (the real screen orientation, so the on-screen keyboard does not flip it) */
+function isPortrait(){
+  try{ if(screen.orientation && screen.orientation.type) return screen.orientation.type.indexOf('portrait') === 0; }catch(_){}
+  try{ if(window.matchMedia) return matchMedia('(orientation: portrait)').matches; }catch(_){}
+  return innerHeight >= innerWidth;
+}
+if(IS_ANDROID) document.documentElement.dataset.orient = isPortrait() ? 'portrait' : 'landscape';
+/* the side panels change their side with the view / orientation: they must not sweep across the screen */
+function noPanelAnim(){
+  const h = document.documentElement;
+  h.classList.add('no-panel-anim');
+  clearTimeout(noPanelAnim.t);
+  noPanelAnim.t = setTimeout(() => h.classList.remove('no-panel-anim'), 150);
+}
 const $ = id => document.getElementById(id);
 const board       = $('board');
 const pinnedArea  = $('pinnedArea');
@@ -725,7 +790,7 @@ const vmods = { shift:false, alt:false, ctrl:false };
 
 /* ---------------- HOTKEYS (v3.1) ---------------- */
 /* ВАЖНО: при каждом изменении файла обновляйте APP_VERSION (и имя файла) */
-const APP_VERSION = '3.2';
+const APP_VERSION = '3.3';
 $('appVer').textContent = 'v' + APP_VERSION;
 const HK_DEFS = [
   { sec:'Клавиатура', id:'undo',     def:'Ctrl+Z',       txt:'Отменить действие' },
@@ -980,8 +1045,9 @@ let savePopEl = null, savePopTimer = 0;
 function savePop(msg, err, anchorId){
   if(savePopEl){ savePopEl.remove(); savePopEl = null; }
   clearTimeout(savePopTimer);
-  const a = $(anchorId || 'btnSave');
-  if(!a){ toast(msg, err); return; }
+  let a = $(anchorId || 'btnSave');
+  if(a && !a.getClientRects().length) a = $('btnFile');   /* Android: the buttons live in the "Файл" menu */
+  if(!a || !a.getClientRects().length){ toast(msg, err); return; }
   const t = document.createElement('div');
   t.className = 'save-pop' + (err ? ' err' : '');
   t.textContent = msg;
@@ -1295,6 +1361,7 @@ function buildGroup(g, cols){
   pin2Btn.className = 'mini' + (g.pin2 ? ' active' : '');
   pin2Btn.innerHTML = icon('pin2');
   pin2Btn.title = g.pin2 ? 'Снять двойное закрепление' : 'Закрепить слева двойной булавкой (не прокручивается)';
+  pin2Btn.dataset.lbl = g.pin2 ? 'Снять двойную булавку' : 'Двойная булавка';
   pin2Btn.addEventListener('click', ev => { ev.stopPropagation(); toggleDoublePin(null, g); });
   const delBtn = document.createElement('button');
   delBtn.className = 'mini';
@@ -1302,6 +1369,7 @@ function buildGroup(g, cols){
   delBtn.title = 'Папку в корзину';
   delBtn.addEventListener('click', ev => { ev.stopPropagation(); sendGroupToTrash(g.id); });
   if(g.pinned) actions.append(pinBtn, pin2Btn, delBtn); else actions.append(pinBtn, delBtn);
+  collapseActions(actions);
   header.append(dot, title, count, actions);
   header.prepend(makeFoldBtn(g, el, 'папку'));
 
@@ -1443,6 +1511,7 @@ function buildColumn(col, opts){
       pin2Btn.className = 'mini' + (isP2 ? ' active' : '');
       pin2Btn.innerHTML = icon('pin2');
       pin2Btn.title = isP2 ? 'Снять двойное закрепление' : 'Закрепить слева двойной булавкой (не прокручивается)';
+      pin2Btn.dataset.lbl = isP2 ? 'Снять двойную булавку' : 'Двойная булавка';
       pin2Btn.addEventListener('click', ev => { ev.stopPropagation(); toggleDoublePin(col, opts.group || null); });
       actions.appendChild(pin2Btn);
     }
@@ -1474,6 +1543,7 @@ function buildColumn(col, opts){
     }
   }
 
+  collapseActions(actions);
   header.append(dot, title, count, actions);
   if(!opts.collapsed) header.prepend(makeFoldBtn(col, el, 'раздел'));
 
@@ -1539,6 +1609,7 @@ function buildCard(col, card, opts){
     pin.className = 'mini' + (card.pinned ? ' active' : '');
     pin.innerHTML = icon('pin');
     pin.title = 'Закрепить карточку';
+    pin.dataset.lbl = card.pinned ? 'Открепить карточку' : 'Закрепить карточку';
     pin.addEventListener('click', ev => {
       ev.stopPropagation();
       const target = findCard(card.id);
@@ -1552,6 +1623,7 @@ function buildCard(col, card, opts){
     copyBtn.className = 'mini';
     copyBtn.innerHTML = icon('copy');
     copyBtn.title = 'Копировать текст (' + hkLabel('m_copy') + ' + клик по карточке)';
+    copyBtn.dataset.lbl = 'Копировать текст';
     copyBtn.addEventListener('click', ev => { ev.stopPropagation(); copyCardText(card.id); });
     actions.appendChild(copyBtn);
 
@@ -1578,6 +1650,7 @@ function buildCard(col, card, opts){
       sendToTrash(card.id);
     });
     actions.appendChild(del);
+    collapseActions(actions, b => b.classList.contains('split'));   /* Android: the small buttons go to a "⋮" menu; the scissors stay */
   } else {
     const restore = document.createElement('button');
     restore.className = 'mini';
@@ -2283,7 +2356,7 @@ function closePalette(){
 }
 function openPalette(btn, col){
   closePalette();
-  const r = btn.getBoundingClientRect();
+  const r = (btn.isConnected ? btn : (menuAnchor || btn)).getBoundingClientRect();
   paletteEl = document.createElement('div');
   paletteEl.className = 'palette';
   PALETTE.forEach(c => {
@@ -3757,6 +3830,7 @@ applyRail();
 const VIEW_KEY = 'noemcards.view';
 let viewV = false;
 try{ const sv = localStorage.getItem(VIEW_KEY); viewV = sv ? sv === 'v' : (TOUCH_UI && Math.min(innerWidth, innerHeight) < 700); }catch(_){}
+if(IS_ANDROID) viewV = isPortrait();   /* v3.3, Android: vertical view in portrait, horizontal in landscape (can still be switched by hand) */
 /* vertical view: the border between the pinned and the ordinary part can be dragged; double click returns the automatic height */
 const VSPLIT_KEY = 'noemcards.vsplit';
 let vSplit = null;
@@ -3805,12 +3879,31 @@ function applyView(){
 }
 $('btnView').addEventListener('click', () => {
   viewV = !viewV;
-  try{ localStorage.setItem(VIEW_KEY, viewV ? 'v' : 'h'); }catch(_){}
+  if(IS_ANDROID) noPanelAnim();
+  if(!IS_ANDROID){ try{ localStorage.setItem(VIEW_KEY, viewV ? 'v' : 'h'); }catch(_){} }   /* Android: the orientation decides the default */
   boardScroll.scrollTop = 0; pinScroll.scrollTop = 0;
   applyView();
   render();
 });
 applyView();
+if(IS_ANDROID){
+  const onOrient = () => {
+    const p = isPortrait();
+    const was = document.documentElement.dataset.orient === 'portrait';
+    if(p !== was) noPanelAnim();
+    document.documentElement.dataset.orient = p ? 'portrait' : 'landscape';
+    if(p === was) return;
+    viewV = p;
+    boardScroll.scrollTop = 0; pinScroll.scrollTop = 0;
+    applyView();
+    if(state) render();
+    fitDock();
+  };
+  let hasSO = false;
+  try{ if(screen.orientation && screen.orientation.addEventListener){ screen.orientation.addEventListener('change', onOrient); hasSO = true; } }catch(_){}
+  window.addEventListener('orientationchange', () => setTimeout(onOrient, 150));
+  if(!hasSO && window.matchMedia){ try{ matchMedia('(orientation: portrait)').addEventListener('change', onOrient); }catch(_){} }
+}
 
 /* ---- helpers: readable header text, smooth live reordering ---- */
 function inkFor(hex){
@@ -4187,6 +4280,7 @@ function syncFs(){
   btnFs.innerHTML = icon(fsOn() ? 'shrink' : 'expand');
   btnFs.title = fsOn() ? 'Выйти из полноэкранного режима' : 'На весь экран';
   btnFs.classList.toggle('on', fsOn());
+  document.documentElement.toggleAttribute('data-fs', fsOn());
 }
 btnFs.addEventListener('click', () => {
   const el = document.documentElement;
@@ -4682,7 +4776,7 @@ btnExport.addEventListener('click', e => {
     expMenu.appendChild(b);
   });
   document.body.appendChild(expMenu);
-  const r = btnExport.getBoundingClientRect();
+  const r = (btnExport.getClientRects().length ? btnExport : $('btnFile')).getBoundingClientRect();
   expMenu.style.left = Math.max(8, Math.min(r.left, innerWidth - expMenu.offsetWidth - 12)) + 'px';
   expMenu.style.top = (r.bottom + 8) + 'px';
   document.addEventListener('click', onExpDocClick, true);
@@ -4697,9 +4791,10 @@ function updateModBar(){
   if(!bar) return;
   bar.hidden = !TOUCH_UI;
   const set = (id, on, label) => { const b = $(id); if(!b) return; b.classList.toggle('on', on); if(label) b.textContent = label; };
-  set('mbShift', vmods.shift, vmods.shift && selected.size ? 'Выделено: ' + selected.size : 'Выделять');
+  set('mbShift', vmods.shift, vmods.shift && selected.size ? (IS_ANDROID ? 'Выбрано ' : 'Выделено: ') + selected.size : 'Выделять');
   set('mbCtrl', vmods.ctrl);
   set('mbAlt', vmods.alt);
+  fitDock();
 }
 const MOD_HINT = {
   shift: ['Режим выделения: касайтесь карточек. Долгое нажатие на выделенную тянет все сразу', 'Режим выделения выключен'],
@@ -4845,6 +4940,129 @@ if(TOUCH_UI){
     if(td.active){ fireDnd('dragend', document.body, td.x, td.y); }
     tdFinish();
   });
+}
+
+/* ============================================================
+   v3.3: ANDROID  (everything below works only on Android)
+   ============================================================ */
+let menuAnchor = null;      /* the "⋮" button a menu item was chosen from: the colour palette opens next to it */
+let ctxEl = null, ctxBack = null, ctxFrom = null;
+function closeCtx(){
+  if(ctxEl){ ctxEl.remove(); ctxEl = null; }
+  if(ctxBack){ ctxBack.remove(); ctxBack = null; }
+  ctxFrom = null;
+  document.removeEventListener('keydown', onCtxKey, true);
+}
+function onCtxKey(e){ if(e.key === 'Escape') closeCtx(); }
+/* a small popup menu under a button: items = [{ icon, label, on, danger, fn }]; the invisible layer under it swallows the closing tap */
+function openCtxMenu(anchor, items){
+  if(ctxEl && ctxFrom === anchor){ closeCtx(); return; }
+  closeCtx();
+  closePalette();
+  ctxFrom = anchor;
+  ctxBack = document.createElement('div');
+  ctxBack.className = 'ctx-back';
+  ctxBack.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); closeCtx(); });
+  ctxEl = document.createElement('div');
+  ctxEl.className = 'ctx-menu';
+  items.forEach(it => {
+    const b = document.createElement('button');
+    b.className = 'ctx-item' + (it.on ? ' on' : '') + (it.danger ? ' danger' : '');
+    b.innerHTML = (it.icon ? '<span class="ctx-ico">' + it.icon + '</span>' : '') + '<span class="ctx-lbl">' + esc(it.label) + '</span>';
+    b.addEventListener('mousedown', ev => ev.preventDefault());
+    b.addEventListener('click', ev => {
+      ev.stopPropagation();
+      const from = ctxFrom;
+      closeCtx();
+      menuAnchor = from;
+      try{ it.fn(); } finally { menuAnchor = null; }
+    });
+    ctxEl.appendChild(b);
+  });
+  document.body.append(ctxBack, ctxEl);
+  const r = anchor.getBoundingClientRect(), w = ctxEl.offsetWidth, h = ctxEl.offsetHeight, m = 8;
+  ctxEl.style.left = Math.max(m, Math.min(r.right - w, innerWidth - w - m)) + 'px';
+  let top = r.bottom + 6;
+  if(top + h > innerHeight - m) top = r.top - h - 6;
+  ctxEl.style.top = Math.max(m, Math.min(top, innerHeight - h - m)) + 'px';
+  document.addEventListener('keydown', onCtxKey, true);
+}
+/* column / folder / card: the row of small buttons turns into one "⋮" button with a menu (the buttons stay inside as the actions) */
+function collapseActions(actions, keep){
+  if(!IS_ANDROID) return;
+  const btns = [...actions.children].filter(b => b.tagName === 'BUTTON' && !(keep && keep(b)));
+  if(!btns.length) return;
+  btns.forEach(b => b.remove());
+  const more = document.createElement('button');
+  more.className = 'mini more';
+  more.innerHTML = icon('dots');
+  more.title = 'Меню';
+  more.addEventListener('mousedown', ev => ev.preventDefault());   /* keeps the text selection of a card */
+  more.addEventListener('click', ev => {
+    ev.stopPropagation();
+    openCtxMenu(more, btns.map(b => ({
+      icon: b.innerHTML,
+      label: b.dataset.lbl || b.title,
+      on: b.classList.contains('active'),
+      danger: b.innerHTML.indexOf('#i-trash') >= 0,
+      fn: () => b.click()
+    })));
+  });
+  actions.appendChild(more);
+}
+/* bottom row: + / Выделять / Слить / Склеить / Вставить / Архив / Корзина; if it does not fit, Архив and Корзина become icons */
+function fitDock(){
+  if(!IS_ANDROID) return;
+  const d = document.querySelector('.trash-dock'), mb = $('modBar');
+  if(!d || !mb || mb.hidden) return;
+  d.classList.remove('icons');
+  if(mb.scrollWidth > mb.clientWidth + 1) d.classList.add('icons');
+}
+if(IS_ANDROID){
+  /* the file buttons live in one menu */
+  $('btnFile').addEventListener('click', e => {
+    e.stopPropagation();
+    openCtxMenu($('btnFile'), [
+      { label:'Сохранить',       fn: () => $('btnSave').click() },
+      { label:'Сохранить как…',  fn: () => $('btnSaveAs').click() },
+      { label:'Открыть…',        fn: () => $('btnOpen').click() },
+      { label:'Экспорт…',        fn: () => $('btnExport').click() },
+      { label:'Новый',           fn: () => $('btnNew').click() }
+    ]);
+  });
+  /* the selection / merge / glue / paste buttons share the row with "+", archive and trash */
+  const dock = document.querySelector('.trash-dock');
+  if(dock){
+    dock.insertBefore($('modBar'), archiveBtn);
+    archiveBtn.title = 'Архив';
+    trashBtn.title = 'Корзина';
+    if(window.MutationObserver) new MutationObserver(fitDock).observe(dock, { childList:true, subtree:true, characterData:true });
+  }
+  window.addEventListener('resize', fitDock);
+  try{ if(document.fonts && document.fonts.ready) document.fonts.ready.then(fitDock); }catch(_){}
+  requestAnimationFrame(fitDock);
+  fitDock();
+
+  /* a double tap on a card adds it to the selection (a second double tap takes it out again) */
+  let lastTap = null;
+  document.addEventListener('click', e => {
+    const t = e.target instanceof Element ? e.target : null;
+    if(!t || !e.isTrusted) return;
+    const cardEl = t.closest('.card');
+    if(!cardEl || !cardEl.closest('.column') || t.closest('button') || vmods.shift){ lastTap = null; return; }
+    const now = Date.now(), id = cardEl.dataset.id;
+    if(lastTap && lastTap.id === id && now - lastTap.t < 380 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 40){
+      lastTap = null;
+      e.preventDefault(); e.stopPropagation();
+      const ae = document.activeElement;
+      if(ae && ae.isContentEditable) ae.blur();            /* the first tap has opened the editor: close it, the text stays as it was */
+      if(selected.has(id)) selected.delete(id); else selected.add(id);
+      refreshSelection();
+      try{ if(navigator.vibrate) navigator.vibrate(15); }catch(_){}
+      return;
+    }
+    lastTap = { id, t: now, x: e.clientX, y: e.clientY };
+  }, true);
 }
 
 /* ---------------- INIT ---------------- */
