@@ -573,7 +573,7 @@ html[data-platform=android][data-orient=portrait][data-view=vertical] :is(#archi
 .lock-btn.unlocked{color:var(--accent);border-color:var(--accent)}
 .lock-row input:disabled,#btnUiReset:disabled{opacity:.35}
 .set-close{display:none}
-html[data-platform=android][data-orient=portrait] #setPop{top:0;bottom:0;left:0;right:auto;width:min(calc(340px*var(--u)),calc(100vw - 40px));max-height:none;border-radius:0;border-width:0 1px 0 0;z-index:62;opacity:1;transform:translateX(-105%);transition:transform .55s var(--ease),visibility .55s;padding-top:max(env(safe-area-inset-top,0px),30px);padding-bottom:calc(24px*var(--u) + env(safe-area-inset-bottom,0px))}
+html[data-platform=android][data-orient=portrait] #setPop{top:0;bottom:0;left:0;right:auto;width:min(calc(340px*var(--u)),calc(100vw - 40px));max-height:none;border-radius:0;border-width:0 1px 0 0;z-index:62;opacity:1;transform:translateX(-105%);transition:transform .55s var(--ease),visibility .55s;padding-top:calc(14px*var(--u));padding-bottom:calc(24px*var(--u) + env(safe-area-inset-bottom,0px))}
 html[data-platform=android][data-orient=portrait] #setPop.open{transform:none}
 html[data-platform=android][data-orient=portrait] #setPop>*{flex-shrink:0}
 html[data-platform=android][data-orient=portrait] .set-close{display:inline-flex}
@@ -587,6 +587,14 @@ html[data-platform=android][data-orient=portrait] .topbar>.tools{grid-column:1/-
 :root[data-view=vertical] .pin-fixed>.column>.cards{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;min-height:0;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--accent) 65%,transparent) transparent}
 :root[data-view=vertical] .pin-fixed>.group{height:auto;max-height:100%}
 :root[data-view=vertical] .pin-fixed>.group>.g-body{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--accent) 65%,transparent) transparent}
+
+/* ===== v4.5 (Android): a finger decides by the gesture - up/down scrolls the cards of a column, sideways moves the board (no scroll lock like for the mouse wheel) ===== */
+html[data-platform=android] :is(.cards,.g-fold){overscroll-behavior-x:auto}
+/* ===== v4.6 (Android): landscape - settings slide in from the right like history / archive / trash (not a half-screen bottom sheet) ===== */
+html[data-platform=android][data-orient=landscape] #setPop{top:0;bottom:0;left:auto;right:0;width:min(calc(340px*var(--u)),calc(100vw - 40px));max-height:none;border-radius:0;border-width:0 0 0 1px;z-index:62;opacity:1;transform:translateX(105%);transition:transform .55s var(--ease),visibility .55s;padding-top:calc(14px*var(--u));padding-right:calc(14px*var(--u) + env(safe-area-inset-right,0px));padding-bottom:calc(24px*var(--u) + env(safe-area-inset-bottom,0px));box-shadow:calc(-20px*var(--u)) 0 calc(50px*var(--u)) calc(-24px*var(--u)) rgba(50,40,110,.3);overflow-y:auto;overscroll-behavior:contain}
+html[data-platform=android][data-orient=landscape] #setPop.open{transform:none}
+html[data-platform=android][data-orient=landscape] #setPop>*{flex-shrink:0}
+html[data-platform=android][data-orient=landscape] .set-close{display:inline-flex}
 </style>
 </head>
 <body>
@@ -835,7 +843,7 @@ const vmods = { shift:false, alt:false, ctrl:false };
 
 /* ---------------- HOTKEYS (v3.1) ---------------- */
 /* ВАЖНО: при каждом изменении файла обновляйте APP_VERSION (и имя файла) */
-const APP_VERSION = '3.9';
+const APP_VERSION = '4.6';
 $('appVer').textContent = 'v' + APP_VERSION;
 const HK_DEFS = [
   { sec:'Клавиатура', id:'undo',     def:'Ctrl+Z',       txt:'Отменить действие' },
@@ -5214,9 +5222,8 @@ if(window.NoemNative){
     return false;
   };
 
-  /* the app is always full screen: no button */
+  /* the app runs in an ordinary window (system bars visible): no full-screen button */
   btnFs.remove();
-  document.documentElement.setAttribute('data-fs', '');
   document.querySelectorAll('#setPop .save-note')[1].textContent = 'Приложение не собирает ваши данные, все файлы находятся на вашем устройстве. При удалении приложения или очистке его данных пропадёт всё, что не сохранено в папку.';
 }
 
@@ -5371,6 +5378,7 @@ if(IS_ANDROID){
   x.addEventListener('click', () => pop.classList.remove('open'));
   pop.querySelector('.set-head').append(x);
 }
+
 
 /* ---------------- INIT ---------------- */
 (function init(){
