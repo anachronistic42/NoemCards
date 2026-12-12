@@ -595,6 +595,31 @@ html[data-platform=android][data-orient=landscape] #setPop{top:0;bottom:0;left:a
 html[data-platform=android][data-orient=landscape] #setPop.open{transform:none}
 html[data-platform=android][data-orient=landscape] #setPop>*{flex-shrink:0}
 html[data-platform=android][data-orient=landscape] .set-close{display:inline-flex}
+
+/* ===== v4.7: conflict versions diff tool ===== */
+.cf-box{width:min(calc(760px*var(--u)),100%);max-height:94vh}
+.cf-pick{display:grid;grid-template-columns:1fr 1fr;gap:calc(8px*var(--u))}
+.cf-pick label{display:flex;flex-direction:column;gap:calc(4px*var(--u));font:700 calc(10px*var(--u)) var(--mono);letter-spacing:.08em;color:var(--muted);min-width:0}
+.cf-pick select{height:calc(36px*var(--u));padding:0 calc(8px*var(--u));border-radius:calc(10px*var(--u));border:1px solid var(--border);background:var(--bg);color:var(--text);font:calc(12px*var(--u)) var(--sans);min-width:0;width:100%}
+.cf-meta{display:grid;grid-template-columns:1fr 1fr;gap:calc(8px*var(--u))}
+.cf-meta div{padding:calc(8px*var(--u)) calc(10px*var(--u));border-radius:calc(10px*var(--u));background:var(--bg);border:1px solid var(--border);font:500 calc(11px*var(--u)) var(--mono);color:var(--muted);line-height:1.5;word-break:break-word}
+.cf-meta b{color:var(--text)}
+.cf-sum{font:700 calc(11px*var(--u)) var(--mono);letter-spacing:.05em;color:var(--accent)}
+.cf-list{overflow:auto;display:flex;flex-direction:column;gap:calc(6px*var(--u));min-height:calc(80px*var(--u));max-height:calc(46vh);padding-right:calc(2px*var(--u))}
+.cf-sec{margin:calc(6px*var(--u)) 0 0;font:700 calc(10px*var(--u)) var(--mono);letter-spacing:.1em;color:var(--muted)}
+.cf-item{padding:calc(8px*var(--u)) calc(10px*var(--u));border-radius:calc(10px*var(--u));border:1px solid var(--border);border-left-width:calc(4px*var(--u));background:var(--bg);font-size:calc(12.5px*var(--u));line-height:1.45;word-break:break-word}
+.cf-item.add{border-left-color:#4fa37a}.cf-item.del{border-left-color:#d9534f}.cf-item.mod{border-left-color:#e0a030}.cf-item.mov{border-left-color:#5b50c8}
+.cf-item small{display:block;font:600 calc(10px*var(--u)) var(--mono);letter-spacing:.06em;color:var(--muted);margin-bottom:calc(2px*var(--u))}
+.cf-item ins{background:color-mix(in srgb,#4fa37a 30%,transparent);text-decoration:none;border-radius:3px}
+.cf-item del{background:color-mix(in srgb,#d9534f 28%,transparent);text-decoration:line-through;border-radius:3px}
+.cf-chg{color:var(--accent);font-weight:700}
+.cf-legend{display:grid;grid-template-columns:1fr 1fr;gap:calc(4px*var(--u)) calc(10px*var(--u))}
+.cf-legend span{padding-left:calc(8px*var(--u));border-left:calc(4px*var(--u)) solid;font:500 calc(11px*var(--u)) var(--sans);color:var(--muted);line-height:1.35}
+.cf-legend .add{border-color:#4fa37a}.cf-legend .del{border-color:#d9534f}.cf-legend .mod{border-color:#e0a030}.cf-legend .mov{border-color:#5b50c8}
+@media (max-width:560px){.cf-legend{grid-template-columns:1fr}}
+.cf-same{padding:calc(14px*var(--u));text-align:center;color:var(--muted);font-size:calc(13px*var(--u))}
+.cf-box .modal-actions{flex-wrap:wrap}
+@media (max-width:560px){.cf-pick,.cf-meta{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -843,7 +868,7 @@ const vmods = { shift:false, alt:false, ctrl:false };
 
 /* ---------------- HOTKEYS (v3.1) ---------------- */
 /* ВАЖНО: при каждом изменении файла обновляйте APP_VERSION (и имя файла) */
-const APP_VERSION = '4.6';
+const APP_VERSION = '4.8';
 $('appVer').textContent = 'v' + APP_VERSION;
 const HK_DEFS = [
   { sec:'Клавиатура', id:'undo',     def:'Ctrl+Z',       txt:'Отменить действие' },
@@ -5276,10 +5301,12 @@ if(window.NoemNative){
   /* both sides changed: the phone's version is kept as a separate copy, the file from the folder is opened */
   const conflict = async (name, diskText) => {
     const d = new Date(), p = n => String(n).padStart(2, '0');
-    const copy = await uniqueFolderName(name.replace(/\.noemcards$/i, '') + ' (' + DEVICE + ' ' + p(d.getDate()) + '.' + p(d.getMonth() + 1) + ' ' + p(d.getHours()) + '-' + p(d.getMinutes()) + ')');
+    const stamp = d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + '-' + p(d.getHours()) + '-' + p(d.getMinutes()) + '-' + p(d.getSeconds());
+    const copy = await uniqueFolderName(name.replace(/\.noemcards$/i, '') + ' (conflict ' + stamp + ')');
     await writeFile(copy, JSON.stringify(serialize(), null, 2));
     take(name, diskText);
-    askModal({ title:'Две версии проекта', text:'Файл изменён на другом устройстве, а здесь тоже были правки. Открыта версия из папки, ваши правки сохранены рядом: «' + copy + '».', ok:'Понятно', cancel:'Закрыть' });
+    /* the person sees what differs and chooses the version to work with */
+    if(window.noemConflictTool) setTimeout(() => window.noemConflictTool(name), 50);
   };
   /* compares the current project with its file; write = also save local changes */
   const syncNow = write => queued(async () => {
@@ -5379,6 +5406,190 @@ if(IS_ANDROID){
   pop.querySelector('.set-head').append(x);
 }
 
+
+
+/* ============================================================
+   v4.7: CONFLICT VERSIONS in the permanent folder.
+   Files "Name.noemcards" and "Name (conflict 2026-12-12-01-10-08).noemcards" are versions of one project:
+   when a project is opened from the folder, the differences are shown and the person picks the version to open.
+   ============================================================ */
+{
+  const CF_RE = /^(.*) \(conflict (\d{4})-(\d{2})-(\d{2})-(\d{2})-(\d{2})-(\d{2})\)\.noemcards$/i;
+  const SEEN = 'noem.conflictSeen' + KEY_SFX;
+  const sigOf = f => f.name + '|' + f.lm + '|' + f.size;
+  const seenGet = () => { try{ return new Set(JSON.parse(localStorage.getItem(SEEN)) || []); }catch(_){ return new Set(); } };
+  const seenAdd = files => { const set = seenGet(); files.forEach(f => set.add(sigOf(f))); try{ localStorage.setItem(SEEN, JSON.stringify([...set].slice(-300))); }catch(_){} };
+
+  /* groups: base name -> original (if it exists) + conflict copies; only groups with 2+ files */
+  function conflictGroups(files){
+    const by = new Map();
+    files.forEach(f => {
+      const m = CF_RE.exec(f.name);
+      const base = (m ? m[1] : f.name.replace(/\.noemcards$/i, '')).toLowerCase();
+      if(!by.has(base)) by.set(base, { base: m ? m[1] : f.name.replace(/\.noemcards$/i, ''), files: [], hasConflict: false });
+      const g = by.get(base);
+      g.files.push(f);
+      if(m) g.hasConflict = true;
+    });
+    return [...by.values()].filter(g => g.hasConflict && g.files.length >= 2);
+  }
+
+  /* ---- comparison of two projects ---- */
+  const clip = (t, n) => { t = String(t); return t.length > n ? t.slice(0, n) + '…' : t; };
+  function inlineDiff(a, b){
+    a = String(a); b = String(b);
+    let i = 0; const max = Math.min(a.length, b.length);
+    while(i < max && a[i] === b[i]) i++;
+    let ea = a.length, eb = b.length;
+    while(ea > i && eb > i && a[ea - 1] === b[eb - 1]){ ea--; eb--; }
+    /* back to word borders so the marks are readable */
+    while(i > 0 && !/\s/.test(a[i - 1])) i--;
+    const pre = a.slice(0, i), post = a.slice(ea);
+    const ctx = s => s.length > 60 ? '…' + s.slice(-60) : s;
+    const ctx2 = s => s.length > 60 ? s.slice(0, 60) + '…' : s;
+    const da = a.slice(i, ea), db = b.slice(i, eb);
+    return (pre ? esc(ctx(pre)) : '') + (da ? '<del>' + esc(clip(da, 300)) + '</del>' : '') + (db ? '<ins>' + esc(clip(db, 300)) + '</ins>' : '') + (post ? esc(ctx2(post)) : '');
+  }
+  function cardIndex(st){
+    const m = new Map();
+    st.columns.forEach(c => c.cards.forEach(k => m.set(k.id, { k, where: c.title, cid: c.id })));
+    (st.archive || []).forEach(k => m.set(k.id, { k, where: 'Архив', cid: null }));
+    (st.trash || []).forEach(k => m.set(k.id, { k, where: 'Корзина', cid: null }));
+    return m;
+  }
+  function diffStates(A, B){
+    const out = { project: [], cols: [], cards: [] };
+    const add = (arr, cls, tag, html) => arr.push({ cls, tag, html });
+    if(A.name !== B.name) add(out.project, 'mod', 'НАЗВАНИЕ', inlineDiff(A.name, B.name));
+    if(A.theme !== B.theme) add(out.project, 'mod', 'ТЕМА', '<span class="cf-chg">' + esc(A.theme === 'dark' ? 'тёмная' : 'светлая') + ' → ' + esc(B.theme === 'dark' ? 'тёмная' : 'светлая') + '</span>');
+    if(!!A.bg !== !!B.bg || (A.bg && B.bg && A.bg.src !== B.bg.src)) add(out.project, 'mod', 'ФОН', '<span class="cf-chg">фон изменён</span>');
+    const ca = new Map(A.columns.map((c, i) => [c.id, { c, i }])), cb = new Map(B.columns.map((c, i) => [c.id, { c, i }]));
+    A.columns.forEach(c => { if(!cb.has(c.id)) add(out.cols, 'del', 'КОЛОНКА УДАЛЕНА', '<b>' + esc(c.title) + '</b> · карточек: ' + c.cards.length); });
+    B.columns.forEach(c => { if(!ca.has(c.id)) add(out.cols, 'add', 'КОЛОНКА ДОБАВЛЕНА', '<b>' + esc(c.title) + '</b> · карточек: ' + c.cards.length); });
+    const common = A.columns.filter(c => cb.has(c.id)).map(c => c.id);
+    const commonB = B.columns.filter(c => ca.has(c.id)).map(c => c.id);
+    A.columns.forEach(c => {
+      const o = cb.get(c.id); if(!o) return;
+      const d = o.c, ch = [];
+      if(c.title !== d.title) ch.push('название: ' + inlineDiff(c.title, d.title));
+      if(c.color !== d.color) ch.push('<span class="cf-chg">цвет колонки изменён</span>');
+      if(!!c.pinned !== !!d.pinned || !!c.pin2 !== !!d.pin2) ch.push('<span class="cf-chg">закрепление изменено</span>');
+      if(ch.length) add(out.cols, 'mod', 'КОЛОНКА', '<b>' + esc(d.title) + '</b> · ' + ch.join('; '));
+    });
+    if(common.join() !== commonB.join()) add(out.cols, 'mov', 'ПОРЯДОК', 'порядок колонок отличается');
+    const ia = cardIndex(A), ib = cardIndex(B);
+    ia.forEach((o, id) => { if(!ib.has(id)) add(out.cards, 'del', 'УДАЛЕНА · ' + o.where, esc(clip(o.k.text || '(пусто)', 300))); });
+    ib.forEach((o, id) => { if(!ia.has(id)) add(out.cards, 'add', 'ДОБАВЛЕНА · ' + o.where, esc(clip(o.k.text || '(пусто)', 300))); });
+    ia.forEach((o, id) => {
+      const q = ib.get(id); if(!q) return;
+      if(o.k.text !== q.k.text) add(out.cards, 'mod', 'ТЕКСТ · ' + q.where, inlineDiff(o.k.text, q.k.text));
+      if(!!o.k.done !== !!q.k.done) add(out.cards, 'mod', 'ГОТОВО · ' + q.where, esc(clip(q.k.text, 120)) + ' — <span class="cf-chg">' + (q.k.done ? 'отмечена выполненной' : 'снята отметка') + '</span>');
+      if(!!o.k.pinned !== !!q.k.pinned) add(out.cards, 'mod', 'БУЛАВКА · ' + q.where, esc(clip(q.k.text, 120)) + ' — <span class="cf-chg">' + (q.k.pinned ? 'закреплена' : 'откреплена') + '</span>');
+      if(o.cid !== q.cid || o.where !== q.where) add(out.cards, 'mov', 'ПЕРЕНОС', esc(clip(q.k.text, 120)) + ' — ' + esc(o.where) + ' → ' + esc(q.where));
+    });
+    return out;
+  }
+  const countCards = st => st.columns.reduce((n, c) => n + c.cards.length, 0);
+
+  /* ---- the dialog: resolves to the chosen file name or null ---- */
+  async function conflictDialog(group){
+    const vers = [];
+    for(const f of group.files){
+      try{
+        const file = await (await dirHandle.getFileHandle(f.name)).getFile();
+        const text = await file.text();
+        const raw = JSON.parse(text);
+        vers.push({ f, text, raw, st: normalize(raw), at: Date.parse(raw.savedAt) || f.lm || 0 });
+      }catch(_){ /* unreadable file: not offered */ }
+    }
+    if(vers.length < 2) return null;
+    vers.sort((a, b) => b.at - a.at);
+    const orig = vers.find(v => !CF_RE.test(v.f.name));
+    let L = orig || vers[vers.length - 1], R = vers.find(v => v !== L);
+    const fmt = t => t ? new Date(t).toLocaleString() : '—';
+    const label = v => v.f.name + ' · ' + fmt(v.at);
+
+    return new Promise(resolve => {
+      const m = document.createElement('div');
+      m.className = 'modal';
+      m.innerHTML = '<div class="modal-box cf-box" role="dialog" aria-modal="true">' +
+        '<h3>Найдены конфликтующие версии проекта</h3>' +
+        '<p>В папке «' + esc(dirHandle.name) + '» лежат несколько версий проекта «' + esc(group.base) + '». Сравните и выберите, какую открыть.</p>' +
+        '<div class="cf-pick"><label>ЛЕВАЯ (БЫЛО)<select class="cf-l"></select></label><label>ПРАВАЯ (СТАЛО)<select class="cf-r"></select></label></div>' +
+        '<div class="cf-meta"><div class="cf-ml"></div><div class="cf-mr"></div></div>' +
+        '<div class="cf-sum"></div><div class="cf-legend"><span class="add">зелёное — есть только справа</span><span class="del">красное — есть только слева</span><span class="mod">жёлтое — есть в обеих версиях, но изменено (что именно — фиолетовым)</span><span class="mov">фиолетовое — перенесено в другую колонку или изменён порядок колонок</span></div><div class="cf-list"></div>' +
+        '<div class="modal-actions"><button class="btn cf-later" type="button">Отложить</button><button class="btn primary cf-openl" type="button">Открыть левую</button><button class="btn primary cf-openr" type="button">Открыть правую</button></div>' +
+        '</div>';
+      document.body.appendChild(m);
+      const q = s => m.querySelector(s);
+      const sl = q('.cf-l'), sr = q('.cf-r');
+      vers.forEach((v, i) => { [sl, sr].forEach(sel => { const o = document.createElement('option'); o.value = i; o.textContent = label(v); sel.appendChild(o); }); });
+      sl.value = vers.indexOf(L); sr.value = vers.indexOf(R);
+      const metaHtml = v => '<b>' + esc(v.f.name) + '</b><br>Сохранён: ' + esc(fmt(v.at)) + '<br>Колонок: ' + v.st.columns.length + ' · карточек: ' + countCards(v.st) + (v.f.size ? ' · ' + Math.max(1, Math.round(v.f.size / 1024)) + ' КБ' : '');
+      function render(){
+        L = vers[+sl.value]; R = vers[+sr.value];
+        q('.cf-ml').innerHTML = metaHtml(L); q('.cf-mr').innerHTML = metaHtml(R);
+        q('.cf-openl').textContent = 'Открыть левую'; q('.cf-openr').textContent = 'Открыть правую';
+        const list = q('.cf-list'), sum = q('.cf-sum');
+        list.innerHTML = '';
+        if(L === R){ sum.textContent = ''; list.innerHTML = '<div class="cf-same">Выбрана одна и та же версия</div>'; return; }
+        const d = diffStates(L.st, R.st), total = d.project.length + d.cols.length + d.cards.length;
+        sum.textContent = total ? 'Различий: ' + total : '';
+        if(!total) q('.cf-legend').hidden = true;
+        else q('.cf-legend').hidden = false;
+        if(!total){ list.innerHTML = '<div class="cf-same">Содержимое версий совпадает' + (L.text !== R.text ? ' (отличаются только служебные поля)' : '') + '</div>'; return; }
+        const sec = (title, arr) => {
+          if(!arr.length) return;
+          const h = document.createElement('div'); h.className = 'cf-sec'; h.textContent = title + ' · ' + arr.length; list.appendChild(h);
+          arr.forEach(x => { const e = document.createElement('div'); e.className = 'cf-item ' + x.cls; e.innerHTML = '<small>' + esc(x.tag) + '</small>' + x.html; list.appendChild(e); });
+        };
+        sec('ПРОЕКТ', d.project); sec('КОЛОНКИ', d.cols); sec('КАРТОЧКИ', d.cards);
+      }
+      sl.addEventListener('change', render); sr.addEventListener('change', render);
+      const prevFocus = document.activeElement;
+      function done(v){
+        document.removeEventListener('keydown', onKey, true);
+        m.classList.remove('open');
+        setTimeout(() => m.remove(), 300);
+        if(prevFocus && prevFocus.focus){ try{ prevFocus.focus(); }catch(_){} }
+        resolve(v);
+      }
+      const onKey = e => { if(e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); done(null); } };
+      document.addEventListener('keydown', onKey, true);
+      q('.cf-later').addEventListener('click', () => done(null));
+      q('.cf-openl').addEventListener('click', () => done(L.f.name));
+      q('.cf-openr').addEventListener('click', () => done(R.f.name));
+      m.addEventListener('mousedown', e => { if(e.target === m) done(null); });
+      render();
+      requestAnimationFrame(() => m.classList.add('open'));
+    });
+  }
+
+  /* shows the tool for the first group (optionally only for one project) that has unseen conflict files; returns true if a version was opened */
+  async function runConflictTool(onlyBase, force){
+    if(!dirHandle) return false;
+    let files;
+    try{ if(!await dirPerm(false)) return false; files = await listFolder(); }catch(_){ return false; }
+    const seen = seenGet();
+    const groups = conflictGroups(files).filter(g => (!onlyBase || g.base.toLowerCase() === onlyBase.toLowerCase()) && (force || g.files.some(f => !seen.has(sigOf(f)))));
+    for(const g of groups){
+      const pick = await conflictDialog(g);
+      if(pick === null) continue;   /* postponed: asked again next time */
+      seenAdd(g.files);
+      if(pick !== folderFileName) await loadFolderFile(pick);
+      return true;
+    }
+    return false;
+  }
+  window.noemConflictTool = name => runConflictTool(String(name || '').replace(/\.noemcards$/i, ''), true);
+
+  /* when a project is opened from the folder: first the conflict tool, then the usual opening */
+  const prevOpenFolder = openFromFolder;
+  openFromFolder = async startup => {
+    if(await runConflictTool(null, false)) return;
+    return prevOpenFolder(startup);
+  };
+}
 
 /* ---------------- INIT ---------------- */
 (function init(){
