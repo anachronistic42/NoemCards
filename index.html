@@ -438,6 +438,7 @@ body.is-dragging *{cursor:grabbing !important}
 .tab-trash:hover,.tab-trash.on{color:var(--accent)}
 .tabbar .tab-trash.over{color:#fff;background:var(--danger);transform:scale(1.12)}
 .tab-list.sorting .tab.dragging.to-trash{opacity:.45}
+/* v5.9: phone — no left/right tab positions; "hide" = top curtain that stays open; holding a tab no longer selects text */
 /* v5.8: the picked-up tab is a copy that follows the pointer anywhere (the strip itself clips its content) */
 html body .tab.tab-ghost{position:fixed;margin:0;z-index:500;pointer-events:none;transition:transform .16s ease,opacity .16s;opacity:1!important;background:var(--pn)!important;box-shadow:inset 0 2px 0 var(--accent),0 6px 20px rgba(20,20,50,.3)!important;transform:none}
 html body .tab.tab-ghost.to-trash{opacity:.4!important;transform:scale(.22)}
@@ -732,6 +733,32 @@ html[data-tabs=bottom]:not([data-tabs-hide]) .tab-list{gap:6px}
 html[data-tabs=bottom]:not([data-tabs-hide]) .tab{background:color-mix(in srgb,var(--panel) 65%,transparent);box-shadow:inset 0 0 0 1px var(--border);height:calc(32px*var(--u));border-radius:99px;padding:0 calc(16px*var(--u));text-align:center}
 html[data-tabs=bottom]:not([data-tabs-hide]) .tab[aria-selected=true]{background:var(--panel);box-shadow:inset 0 0 0 1.5px var(--accent)}
 html[data-tabs=bottom]:not([data-tabs-hide]) .tab-add{border-radius:99px}
+
+/* ---- v5.9, phone only ---- */
+/* tab position: left / right are gone */
+html[data-platform=android] #tabPosRow [data-pos=left],html[data-platform=android] #tabPosRow [data-pos=right]{display:none}
+/* holding a tab must never start a text selection */
+html[data-platform=android] .tabbar,html[data-platform=android] .tabbar *,html[data-platform=android] .tab-ghost,html[data-platform=android] .tab-ghost *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;-webkit-tap-highlight-color:transparent}
+html[data-platform=android][data-tabdrag],html[data-platform=android][data-tabdrag] *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}
+/* "hide" on the phone: a curtain from the top edge; it stays open until it is closed */
+.tab-grip,.tab-scrim{display:none}
+html[data-curtain] .tab-hint{display:none!important}
+html[data-curtain] .tab-scrim{display:block;position:fixed;inset:0;z-index:125;background:rgba(10,8,25,.45);opacity:0;pointer-events:none;transition:opacity .26s ease;-webkit-tap-highlight-color:transparent}
+html[data-curtain][data-curtain-open] .tab-scrim{opacity:1;pointer-events:auto}
+html[data-curtain] .tt-win{z-index:140}
+html[data-curtain] .tab-grip{display:block;position:absolute;top:100%;left:50%;width:calc(64px*var(--u));height:calc(15px*var(--u));margin:0 0 0 calc(-32px*var(--u));padding:0;border:1px solid var(--border);border-top:0;border-radius:0 0 calc(12px*var(--u)) calc(12px*var(--u));background:color-mix(in srgb,var(--panel) 92%,transparent);box-shadow:0 3px 8px rgba(0,0,0,.22);touch-action:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+html[data-curtain] .tab-grip::before{content:"";position:absolute;left:50%;top:50%;width:calc(26px*var(--u));height:3px;margin:-1.5px 0 0 calc(-13px*var(--u));border-radius:99px;background:var(--accent);opacity:.75}
+html[data-curtain] .tab-grip::after{content:"";position:absolute;inset:0 calc(-12px*var(--u)) calc(-8px*var(--u))}
+html[data-platform=android][data-curtain][data-tabs=top][data-tabs-hide] .tabbar{display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-rows:minmax(0,1fr) auto;column-gap:calc(8px*var(--u));row-gap:calc(8px*var(--u));align-items:center;top:0;left:0;right:0;bottom:auto;height:auto;max-height:72vh;max-height:72dvh;box-sizing:border-box;padding:calc(10px*var(--u)) calc(10px*var(--u)) calc(12px*var(--u));background:var(--panel);border-bottom:1px solid var(--border);border-radius:0 0 calc(18px*var(--u)) calc(18px*var(--u));z-index:130;box-shadow:none;transition:transform .26s cubic-bezier(.2,.8,.2,1),box-shadow .26s}
+html[data-platform=android][data-curtain][data-tabs=top][data-tabs-hide] .tabbar:not(.show){transform:translateY(-100%)}
+html[data-platform=android][data-curtain][data-tabs=top][data-tabs-hide] .tabbar.show{transform:none;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+html[data-platform=android][data-curtain][data-tabs=top][data-tabs-hide] .tab-list{grid-column:1 / -1;grid-row:1;flex-direction:column;gap:calc(6px*var(--u));overflow-x:hidden;overflow-y:auto;min-height:0;max-height:100%;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+html[data-platform=android][data-curtain][data-tabs=top][data-tabs-hide] .tab{flex:0 0 auto;display:flex;align-items:center;width:100%;min-width:0;height:calc(46px*var(--u));padding:0 calc(16px*var(--u));border-radius:calc(12px*var(--u));font-size:calc(14px*var(--u));opacity:.85;touch-action:pan-y;background:color-mix(in srgb,var(--text) 6%,transparent);box-shadow:none}
+html[data-platform=android][data-curtain][data-tabs=top][data-tabs-hide] .tab span{min-width:0;flex:1 1 auto;text-align:left}
+html[data-platform=android][data-curtain][data-tabs=top][data-tabs-hide] .tab[aria-selected=true]{opacity:1;background:color-mix(in srgb,var(--accent) 16%,var(--panel));box-shadow:inset 3px 0 0 var(--accent)}
+html[data-platform=android][data-curtain][data-tabs=top][data-tabs-hide] .tab-add{grid-row:2;display:flex;align-items:center;justify-content:center;width:calc(48px*var(--u));height:calc(40px*var(--u));margin:0;border-radius:calc(12px*var(--u));background:color-mix(in srgb,var(--text) 8%,transparent)}
+html[data-platform=android][data-curtain][data-tabs=top][data-tabs-hide] #tabAdd{grid-column:2}
+html[data-platform=android][data-curtain][data-tabs=top][data-tabs-hide] .tab-trash{grid-column:3;margin:0}
 </style>
 </head>
 <body>
@@ -739,7 +766,7 @@ html[data-tabs=bottom]:not([data-tabs-hide]) .tab-add{border-radius:99px}
 <div class="bg-layer" id="bgLayer"><div class="bg-img" id="bgImg"></div></div>
 <div class="app">
 
-  <nav class="tabbar" id="tabbar" aria-label="Проекты"><div class="tab-list" id="tabList" role="tablist"></div><button class="tab-add" id="tabAdd" title="Новая вкладка" aria-label="Новая вкладка">+</button><button class="tab-add tab-trash" id="tabTrashBtn" title="Корзина вкладок" aria-label="Корзина вкладок"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-trash"/></svg></button></nav>
+  <nav class="tabbar" id="tabbar" aria-label="Проекты"><div class="tab-list" id="tabList" role="tablist"></div><button class="tab-add" id="tabAdd" title="Новая вкладка" aria-label="Новая вкладка">+</button><button class="tab-add tab-trash" id="tabTrashBtn" title="Корзина вкладок" aria-label="Корзина вкладок"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-trash"/></svg></button><button class="tab-grip" id="tabGrip" type="button" aria-label="Вкладки" aria-expanded="false"></button></nav><div class="tab-scrim" id="tabScrim"></div>
 
   <div class="tab-hint" aria-hidden="true"></div>
 
@@ -997,7 +1024,7 @@ const vmods = { shift:false, alt:false, ctrl:false };
 
 /* ---------------- HOTKEYS (v3.1) ---------------- */
 /* ВАЖНО: при каждом изменении файла обновляйте APP_VERSION (и имя файла) */
-const APP_VERSION = '5.8';
+const APP_VERSION = '5.9';
 $('appVer').textContent = 'v' + APP_VERSION;
 const HK_DEFS = [
   { sec:'Клавиатура', id:'undo',     def:'Ctrl+Z',       txt:'Отменить действие' },
@@ -4471,7 +4498,8 @@ function restoreBgs(text){
     if(!t.st.bg && d) t.st.bg = d.st.bg;
   });
 }
-const tabsVertical = () => tabCfg.pos === 'left' || tabCfg.pos === 'right';
+const curtainOn = () => IS_ANDROID && tabCfg.hide;   /* v5.9: on the phone a hidden tab bar is a curtain from the top */
+const tabsVertical = () => tabCfg.pos === 'left' || tabCfg.pos === 'right' || curtainOn();
 /* scrolls only the strip itself (scrollIntoView would also shift the page while the bar is hidden) */
 function revealTab(b){
   const l = $('tabList'), v = tabsVertical();
@@ -4704,6 +4732,12 @@ ttHead.addEventListener('pointercancel', ttDragEnd);
 
 /* drag to reorder. Mouse: just drag. Finger: swipe scrolls the strip, hold picks the tab up, hold and let go opens the menu */
 let tabDrag = null, tabNoClick = false, tabPointer = 'mouse';
+/* v5.9, phone: while a finger is on a tab nothing on the page may be selected (the long press would start a selection and cancel the drag) */
+function noTabSelect(on){
+  if(!IS_ANDROID) return;
+  document.documentElement.toggleAttribute('data-tabdrag', on);
+  if(on){ try{ const s = getSelection(); if(s && s.rangeCount) s.removeAllRanges(); }catch(_){} }
+}
 function startTabDrag(e, el, id){
   tabPointer = e.pointerType;
   tabNoClick = false;
@@ -4713,7 +4747,7 @@ function startTabDrag(e, el, id){
     from:els.indexOf(el), to:els.indexOf(el), held:false, on:false, dx:0 };
   d.sx = d.cx = e.clientX; d.sy = d.cy = e.clientY; d.r0 = el.getBoundingClientRect();
   d.pos = els.map(n => d.v ? { l:n.offsetTop, w:n.offsetHeight } : { l:n.offsetLeft, w:n.offsetWidth });
-  if(d.touch) d.timer = setTimeout(() => { d.held = true; liftTab(); if(navigator.vibrate) navigator.vibrate(12); }, 350);
+  if(d.touch){ noTabSelect(true); d.timer = setTimeout(() => { d.held = true; noTabSelect(true); liftTab(); if(navigator.vibrate) navigator.vibrate(12); }, 350); }
   window.addEventListener('pointermove', moveTabDrag);
   window.addEventListener('pointerup', upTabDrag);
   window.addEventListener('pointercancel', cancelTabDrag);
@@ -4731,7 +4765,7 @@ function liftTab(){
   g.style.transformOrigin = (d.sx - r.left) + 'px ' + (d.sy - r.top) + 'px';
   document.body.appendChild(g);
   d.ghost = g;
-  d.el.style.visibility = 'hidden';
+  if(IS_ANDROID) d.el.style.opacity = '0'; else d.el.style.visibility = 'hidden';   /* phone: it stays under the finger, so the long press has no other target */
   moveGhost();
 }
 /* follows the pointer; across the strip it only starts to leave it after a small dead zone */
@@ -4820,6 +4854,8 @@ function endTabDrag(commit, now){
     d.list.classList.remove('sorting');
     d.el.classList.remove('dragging', 'drop', 'to-trash');
     d.el.style.visibility = '';
+    d.el.style.opacity = '';
+    noTabSelect(false);
     if(d.ghost) d.ghost.remove();
     $('tabTrashBtn').classList.remove('over');
     d.els.forEach(n => { n.style.transform = ''; });
@@ -4863,10 +4899,11 @@ try{
   const c = JSON.parse(localStorage.getItem(TABS_KEY));
   if(c){ if(['top','bottom','left','right'].includes(c.pos)) tabCfg.pos = c.pos; tabCfg.hide = !!c.hide; }
 }catch(_){}
+if(IS_ANDROID && (tabCfg.pos === 'left' || tabCfg.pos === 'right')) tabCfg.pos = 'top';   /* v5.9: no side tabs on the phone */
 let tabHideTimer = 0, tabNear = false;
 function showTabBar(){ clearTimeout(tabHideTimer); tabHideTimer = 0; $('tabbar').classList.add('show'); }
 function hideTabBarSoon(ms){
-  if(tabHideTimer) return;
+  if(tabHideTimer || curtainOn()) return;   /* the phone curtain never hides by itself */
   tabHideTimer = setTimeout(() => {
     tabHideTimer = 0;
     /* stays while it is in use: dragging, its menu is open */
@@ -4875,7 +4912,7 @@ function hideTabBarSoon(ms){
   }, ms || 350);
 }
 function tabZone(e){
-  if(!tabCfg.hide) return;
+  if(!tabCfg.hide || curtainOn()) return;
   const bar = $('tabbar'), p = tabCfg.pos, edge = e.pointerType === 'touch' ? 20 : 8;
   const dist = p === 'top' ? e.clientY : p === 'bottom' ? innerHeight - e.clientY : p === 'left' ? e.clientX : innerWidth - e.clientX;
   const size = tabsVertical() ? bar.offsetWidth : bar.offsetHeight;
@@ -4889,8 +4926,11 @@ document.addEventListener('pointerdown', tabZone, { passive:true, capture:true }
 document.documentElement.addEventListener('pointerleave', () => { tabNear = false; if(tabCfg.hide) hideTabBarSoon(); });
 function applyTabCfg(preview){
   const root = document.documentElement;
-  root.dataset.tabs = tabCfg.pos;
+  root.dataset.tabs = curtainOn() ? 'top' : tabCfg.pos;
   root.toggleAttribute('data-tabs-hide', tabCfg.hide);
+  root.toggleAttribute('data-curtain', curtainOn());
+  root.removeAttribute('data-curtain-open');
+  $('tabPosRow').style.opacity = curtainOn() ? '.45' : '';   /* the curtain is always at the top */
   $('tabPosRow').querySelectorAll('button').forEach(b => { const on = b.dataset.pos === tabCfg.pos; b.classList.toggle('primary', on); b.setAttribute('aria-pressed', on); });
   const sw = $('tabHideBtn');
   sw.textContent = tabCfg.hide ? 'Прятать: включено' : 'Прятать: выключено';
@@ -4898,17 +4938,90 @@ function applyTabCfg(preview){
   sw.setAttribute('aria-checked', tabCfg.hide);
   $('tabbar').classList.remove('show');
   /* after a change the hidden bar peeks out once, so it is clear where it went */
-  if(preview && tabCfg.hide){ tabNear = false; showTabBar(); hideTabBarSoon(1300); }
+  if(preview && tabCfg.hide && !curtainOn()){ tabNear = false; showTabBar(); hideTabBarSoon(1300); }
   window.dispatchEvent(new Event('resize'));
 }
 function setTabCfg(patch){
   Object.assign(tabCfg, patch);
+  if(IS_ANDROID && (tabCfg.pos === 'left' || tabCfg.pos === 'right')) tabCfg.pos = 'top';
   try{ localStorage.setItem(TABS_KEY, JSON.stringify(tabCfg)); }catch(_){}
   applyTabCfg(true);
 }
 $('tabPosRow').addEventListener('click', e => { const b = e.target.closest('button'); if(b) setTabCfg({ pos:b.dataset.pos }); });
 $('tabHideBtn').addEventListener('click', () => setTabCfg({ hide:!tabCfg.hide }));
-document.documentElement.dataset.tabs = tabCfg.pos;
+document.documentElement.dataset.tabs = curtainOn() ? 'top' : tabCfg.pos;
+document.documentElement.toggleAttribute('data-curtain', curtainOn());
+/* v5.9, phone: the hidden tab bar is a curtain. It opens with a tap / pull on its grip (or a pull from the top edge)
+   and stays open until it is closed: the grip, a swipe up, a tap outside, the Back button. It never slides away by itself. */
+function setCurtainOpen(on){
+  on = !!on && curtainOn();
+  const root = document.documentElement;
+  if(on === root.hasAttribute('data-curtain-open')) return;
+  root.toggleAttribute('data-curtain-open', on);
+  $('tabbar').classList.toggle('show', on);
+  $('tabGrip').setAttribute('aria-expanded', on);
+  if(on){ requestAnimationFrame(() => { const a = $('tabList').querySelector('[aria-selected=true]'); if(a) revealTab(a); }); }
+  else closeCtx();
+}
+if(IS_ANDROID){
+  const bar = $('tabbar'), grip = $('tabGrip'), isOpen = () => document.documentElement.hasAttribute('data-curtain-open');
+  let g = null;
+  grip.addEventListener('pointerdown', e => { g = { id:e.pointerId, y:e.clientY, moved:false }; try{ grip.setPointerCapture(e.pointerId); }catch(_){} });
+  grip.addEventListener('pointermove', e => {
+    if(!g || e.pointerId !== g.id) return;
+    const dy = e.clientY - g.y;
+    if(Math.abs(dy) > 16){ g.moved = true; setCurtainOpen(dy > 0); g.y = e.clientY; }
+  });
+  const gripUp = e => {
+    if(!g || e.pointerId !== g.id) return;
+    const tap = !g.moved && e.type === 'pointerup';
+    g = null;
+    if(tap) setCurtainOpen(!isOpen());
+  };
+  grip.addEventListener('pointerup', gripUp);
+  grip.addEventListener('pointercancel', gripUp);
+  $('tabScrim').addEventListener('click', () => setCurtainOpen(false));
+  const findTouch = (e, id) => [...e.touches].find(t => t.identifier === id);
+  /* a pull down from the very top edge opens the curtain */
+  let pull = null;
+  document.addEventListener('touchstart', e => {
+    pull = null;
+    if(!curtainOn() || isOpen() || e.touches.length !== 1 || ctxEl || document.querySelector('.modal.open')) return;
+    const t = e.touches[0];
+    if(t.clientY <= 22) pull = { id:t.identifier, x:t.clientX, y:t.clientY };
+  }, { passive:true, capture:true });
+  document.addEventListener('touchmove', e => {
+    if(!pull) return;
+    const t = findTouch(e, pull.id);
+    if(!t) return;
+    const dy = t.clientY - pull.y, dx = t.clientX - pull.x;
+    if(dy > 28 && dy > Math.abs(dx) * 1.5){ pull = null; setCurtainOpen(true); }
+  }, { passive:true });
+  document.addEventListener('touchend', () => { pull = null; }, true);
+  document.addEventListener('touchcancel', () => { pull = null; }, true);
+  /* a swipe up on the curtain (off the scrolling list of tabs) closes it */
+  let sw = null;
+  bar.addEventListener('touchstart', e => {
+    sw = null;
+    if(!isOpen() || e.touches.length !== 1 || tabDrag) return;
+    const l = $('tabList');
+    if(e.target.closest('.tab-list') && l.scrollHeight > l.clientHeight + 1) return;
+    sw = { id:e.touches[0].identifier, y:e.touches[0].clientY };
+  }, { passive:true });
+  bar.addEventListener('touchmove', e => {
+    if(!sw) return;
+    if(tabDrag){ sw = null; return; }
+    const t = findTouch(e, sw.id);
+    if(t && sw.y - t.clientY > 28){ sw = null; setCurtainOpen(false); }
+  }, { passive:true });
+  bar.addEventListener('touchend', () => { sw = null; });
+  bar.addEventListener('touchcancel', () => { sw = null; });
+  /* a long press on a tab must not select text (v5.9) */
+  document.addEventListener('selectstart', e => {
+    const t = e.target && (e.target.nodeType === 1 ? e.target : e.target.parentElement);
+    if(tabDrag || (t && t.closest && t.closest('#tabbar'))) e.preventDefault();
+  }, true);
+}
 /* the hidden top / bottom bar copies the toolbar height, whatever it currently is */
 const syncBarHeight = () => { const h = document.querySelector('.topbar').offsetHeight; if(h) document.documentElement.style.setProperty('--barh', h + 'px'); };
 if(window.ResizeObserver) new ResizeObserver(syncBarHeight).observe(document.querySelector('.topbar'));
@@ -5870,6 +5983,7 @@ if(window.NoemNative){
     if(a && (a.isContentEditable || /^(INPUT|TEXTAREA)$/.test(a.tagName))){ a.blur(); return true; }
     const tw = document.querySelector('.tt-win.open');
     if(tw){ tw.classList.remove('open'); $('tabTrashBtn').classList.remove('on'); return true; }
+    if(document.documentElement.hasAttribute('data-curtain-open')){ setCurtainOpen(false); return true; }
     const p = document.querySelector('.bg-pop.open');
     if(p){ p.classList.remove('open'); return true; }
     const s = document.querySelector('.side-panel.open');
