@@ -438,6 +438,7 @@ body.is-dragging *{cursor:grabbing !important}
 .tab-trash:hover,.tab-trash.on{color:var(--accent)}
 .tabbar .tab-trash.over{color:#fff;background:var(--danger);transform:scale(1.12)}
 .tab-list.sorting .tab.dragging.to-trash{opacity:.45}
+/* v6.0: the gap between the archive and the trash panels is gone */
 /* v5.9: phone — no left/right tab positions; "hide" = top curtain that stays open; holding a tab no longer selects text */
 /* v5.8: the picked-up tab is a copy that follows the pointer anywhere (the strip itself clips its content) */
 html body .tab.tab-ghost{position:fixed;margin:0;z-index:500;pointer-events:none;transition:transform .16s ease,opacity .16s;opacity:1!important;background:var(--pn)!important;box-shadow:inset 0 2px 0 var(--accent),0 6px 20px rgba(20,20,50,.3)!important;transform:none}
@@ -759,6 +760,14 @@ html[data-platform=android][data-curtain][data-tabs=top][data-tabs-hide] .tab[ar
 html[data-platform=android][data-curtain][data-tabs=top][data-tabs-hide] .tab-add{grid-row:2;display:flex;align-items:center;justify-content:center;width:calc(48px*var(--u));height:calc(40px*var(--u));margin:0;border-radius:calc(12px*var(--u));background:color-mix(in srgb,var(--text) 8%,transparent)}
 html[data-platform=android][data-curtain][data-tabs=top][data-tabs-hide] #tabAdd{grid-column:2}
 html[data-platform=android][data-curtain][data-tabs=top][data-tabs-hide] .tab-trash{grid-column:3;margin:0}
+
+/* ---- v6.0: archive + trash open together: they meet exactly in the middle of the free height (the tab bar margins are taken into account) ---- */
+.side-panel.pos-top{bottom:calc(50% - 28px*var(--u) - (var(--tt) + var(--tb)) / 2)}
+.side-panel.pos-bot{top:calc(50% + 28px*var(--u) - (var(--tt) + var(--tb)) / 2)}
+@media (max-width:900px){
+  .side-panel.pos-top{bottom:calc(50% - (var(--tt) + var(--tb)) / 2)}
+  .side-panel.pos-bot{top:calc(50% - (var(--tt) + var(--tb)) / 2)}
+}
 </style>
 </head>
 <body>
@@ -1024,7 +1033,7 @@ const vmods = { shift:false, alt:false, ctrl:false };
 
 /* ---------------- HOTKEYS (v3.1) ---------------- */
 /* ВАЖНО: при каждом изменении файла обновляйте APP_VERSION (и имя файла) */
-const APP_VERSION = '5.9';
+const APP_VERSION = '6.0';
 $('appVer').textContent = 'v' + APP_VERSION;
 const HK_DEFS = [
   { sec:'Клавиатура', id:'undo',     def:'Ctrl+Z',       txt:'Отменить действие' },
