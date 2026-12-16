@@ -320,7 +320,7 @@ body.v-resizing,body.v-resizing *{cursor:row-resize!important;user-select:none!i
 .swatch:hover{transform:scale(1.15)}
 
 /* background popover */
-.bg-pop{position:fixed;top:calc(64px*var(--u));right:calc(14px*var(--u));width:calc(292px*var(--u));padding:calc(14px*var(--u));max-height:calc(100vh - calc(80px*var(--u)));overflow-y:auto;border-radius:calc(16px*var(--u));background:var(--panel);border:1px solid var(--border);box-shadow:var(--shadow-lg);z-index:60;display:flex;flex-direction:column;gap:calc(12px*var(--u));opacity:0;visibility:hidden;transform:translateY(calc(-6px*var(--u)));transition:opacity .3s,transform .45s var(--ease),visibility .3s}
+.bg-pop{position:fixed;top:calc(64px*var(--u) + var(--tt));right:calc(14px*var(--u));width:calc(292px*var(--u));padding:calc(14px*var(--u));max-height:calc(100vh - calc(80px*var(--u)) - var(--tt) - var(--tb));overflow-y:auto;border-radius:calc(16px*var(--u));background:var(--panel);border:1px solid var(--border);box-shadow:var(--shadow-lg);z-index:60;display:flex;flex-direction:column;gap:calc(12px*var(--u));opacity:0;visibility:hidden;transform:translateY(calc(-6px*var(--u)));transition:opacity .3s,transform .45s var(--ease),visibility .3s}
 .bg-pop.open{opacity:1;visibility:visible;transform:none}
 .bg-pop h3{margin:0;font:700 calc(11.5px*var(--u)) var(--display);letter-spacing:.06em;color:var(--accent)}
 .bg-drop{position:relative;overflow:hidden;touch-action:none;height:calc(118px*var(--u));border:1px dashed color-mix(in srgb,var(--accent) 45%,var(--border));border-radius:calc(12px*var(--u));background:color-mix(in srgb,var(--accent) 5%,transparent) center/cover no-repeat;display:grid;place-items:center;cursor:pointer;transition:border-color .2s}
@@ -415,6 +415,33 @@ body.is-dragging *{cursor:grabbing !important}
 .modal-box input{height:calc(36px*var(--u));padding:0 calc(12px*var(--u));border-radius:calc(10px*var(--u));border:1px solid var(--border);background:var(--bg);color:var(--text);font:calc(13px*var(--u)) var(--sans);outline:none;transition:border-color .2s,box-shadow .2s}
 .modal-box input:focus{border-color:color-mix(in srgb,var(--accent) 55%,transparent);box-shadow:0 0 0 calc(3px*var(--u)) color-mix(in srgb,var(--accent) 15%,transparent)}
 .modal-actions{display:flex;justify-content:flex-end;gap:calc(8px*var(--u));margin-top:calc(4px*var(--u))}
+
+/* v5.5: floating window «Корзина вкладок» */
+.tt-win{position:fixed;top:calc(64px*var(--u) + var(--tt));right:calc(14px*var(--u));margin-right:var(--tr);width:min(calc(340px*var(--u)),calc(100vw - 16px));max-height:calc(100vh - calc(90px*var(--u)) - var(--tt) - var(--tb));display:flex;flex-direction:column;border-radius:calc(16px*var(--u));background:var(--panel);border:1px solid var(--border);box-shadow:var(--shadow-lg);z-index:80;opacity:0;visibility:hidden;transform:translateY(calc(-6px*var(--u)));transition:opacity .25s,transform .35s var(--ease),visibility .25s}
+.tt-win.open{opacity:1;visibility:visible;transform:none}
+.tt-win.moved{margin:0}
+.tt-head{display:flex;align-items:center;gap:calc(8px*var(--u));padding:calc(11px*var(--u)) calc(10px*var(--u)) calc(10px*var(--u)) calc(14px*var(--u));border-bottom:1px solid var(--border);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.tt-win.drag .tt-head{cursor:grabbing}
+.tt-head h2{margin:0;flex:1;display:flex;align-items:center;gap:calc(8px*var(--u));font:700 calc(11.5px*var(--u)) var(--display);letter-spacing:.06em;color:var(--accent)}
+.tt-list{flex:1 1 auto;min-height:calc(70px*var(--u));overflow-y:auto;display:flex;flex-direction:column;gap:calc(6px*var(--u));padding:calc(10px*var(--u))}
+.tt-row{display:flex;align-items:center;gap:calc(10px*var(--u));padding:calc(9px*var(--u)) calc(10px*var(--u));border:1px solid var(--border);background:var(--bg);border-radius:calc(11px*var(--u))}
+.tt-info{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:calc(2px*var(--u))}
+.tt-info b{font:700 calc(12.5px*var(--u)) var(--sans);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tt-info span{font:500 calc(10.5px*var(--u)) var(--mono);letter-spacing:.03em;color:var(--muted)}
+.tt-win .tt-row .btn{height:calc(28px*var(--u));padding:0 calc(10px*var(--u));font-size:calc(10px*var(--u));flex:0 0 auto}
+.tt-foot{display:flex;align-items:center;gap:calc(10px*var(--u));padding:calc(10px*var(--u)) calc(10px*var(--u)) calc(12px*var(--u)) calc(14px*var(--u));border-top:1px solid var(--border)}
+.tt-foot p{margin:0;flex:1;font:500 calc(11px*var(--u))/1.4 var(--sans);color:var(--muted)}
+.tt-win .btn:disabled{opacity:.45;cursor:default}
+#btnTabTrash .badge{margin-left:calc(8px*var(--u))}
+/* v5.6: trash button sits at the far end of the tab bar, opposite the first tab */
+.tab-trash{margin-left:auto;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.tab-trash:hover,.tab-trash.on{color:var(--accent)}
+.tabbar .tab-trash.over{color:#fff;background:var(--danger);transform:scale(1.12)}
+.tab-list.sorting .tab.dragging.to-trash{opacity:.45}
+/* v5.8: the picked-up tab is a copy that follows the pointer anywhere (the strip itself clips its content) */
+html body .tab.tab-ghost{position:fixed;margin:0;z-index:500;pointer-events:none;transition:transform .16s ease,opacity .16s;opacity:1!important;background:var(--pn)!important;box-shadow:inset 0 2px 0 var(--accent),0 6px 20px rgba(20,20,50,.3)!important;transform:none}
+html body .tab.tab-ghost.to-trash{opacity:.4!important;transform:scale(.22)}
+html[data-tabs=left] .tab-trash,html[data-tabs=right] .tab-trash{margin-left:0;margin-top:auto}
 .btn.primary,.btn.danger{color:#fff;border-color:transparent}
 .btn.primary{background:var(--accent)}.btn.danger{background:var(--danger)}
 .btn.primary:hover:not(:disabled),.btn.danger:hover:not(:disabled){color:#fff;filter:brightness(1.1)}
@@ -620,12 +647,101 @@ html[data-platform=android][data-orient=landscape] .set-close{display:inline-fle
 .cf-same{padding:calc(14px*var(--u));text-align:center;color:var(--muted);font-size:calc(13px*var(--u))}
 .cf-box .modal-actions{flex-wrap:wrap}
 @media (max-width:560px){.cf-pick,.cf-meta{grid-template-columns:1fr}}
+/* ---- project tabs ---- */
+.tabbar{flex:0 0 auto;display:flex;align-items:flex-end;gap:4px;padding:calc(6px*var(--u)) calc(10px*var(--u)) 0;background:color-mix(in srgb,var(--text) 7%,var(--pn));position:relative;z-index:41}
+.tab-list{display:flex;gap:2px;min-width:0;overflow-x:auto;scrollbar-width:none}
+.tab-list::-webkit-scrollbar{display:none}
+.tab{flex:0 1 calc(200px*var(--u));min-width:calc(96px*var(--u));height:calc(32px*var(--u));padding:0 calc(14px*var(--u));border:0;border-radius:calc(10px*var(--u)) calc(10px*var(--u)) 0 0;background:transparent;color:var(--text);opacity:.65;cursor:pointer;font:600 calc(12.5px*var(--u)) var(--sans);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:calc(200px*var(--u))}
+.tab:hover{opacity:1;background:color-mix(in srgb,var(--pn) 55%,transparent)}
+.tab[aria-selected=true]{opacity:1;background:var(--pn);box-shadow:inset 0 2px 0 var(--accent)}
+.tab-add{flex:0 0 auto;width:calc(32px*var(--u));height:calc(32px*var(--u));border:0;border-radius:calc(9px*var(--u));background:transparent;color:var(--text);cursor:pointer;font:500 calc(20px*var(--u))/1 var(--sans)}
+.tab-add:hover{background:var(--pn)}
+.tab-list{position:relative}
+.tab span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tab{touch-action:pan-x;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.tab-list.sorting .tab{transition:transform .18s cubic-bezier(.2,.8,.2,1);cursor:grabbing}
+.tab-list.sorting .tab.dragging{transition:none;position:relative;z-index:2;opacity:1;background:var(--pn);box-shadow:inset 0 2px 0 var(--accent),0 4px 16px rgba(20,20,50,.28)}
+.tab-list.sorting .tab.dragging.drop{transition:transform .16s ease,box-shadow .16s ease;box-shadow:inset 0 2px 0 var(--accent)}
+@media (prefers-reduced-motion:reduce){.tab-list.sorting .tab,.tab-list.sorting .tab.dragging.drop{transition:none}}
+/* Android full screen: the tab bar is now the top edge, so it takes the cut-out inset instead of the toolbar */
+html[data-platform=android] .tabbar{padding-left:calc(10px*var(--u) + env(safe-area-inset-left,0px));padding-right:calc(10px*var(--u) + env(safe-area-inset-right,0px))}
+html[data-platform=android][data-fs][data-tabs=top]:not([data-tabs-hide])[data-orient=portrait] .tabbar{padding-top:max(env(safe-area-inset-top,0px),30px)}
+html[data-platform=android][data-fs][data-tabs=top]:not([data-tabs-hide])[data-orient=landscape] .tabbar{padding-top:max(env(safe-area-inset-top,0px),4px)}
+html[data-platform=android][data-fs][data-tabs=top]:not([data-tabs-hide])[data-orient] .topbar{padding-top:calc(6px*var(--u))}
+/* ---- tabs: position and auto-hide ---- */
+:root{--tt:calc(38px*var(--u));--tr:0px;--tb:0px;--tl:0px;--tside:calc(190px*var(--u))}
+html[data-tabs=bottom]{--tt:0px;--tb:calc(38px*var(--u))}
+html[data-tabs=left]{--tt:0px;--tl:calc(40px*var(--u))}
+html[data-tabs=right]{--tt:0px;--tr:calc(40px*var(--u))}
+html[data-tabs-hide]{--tt:0px;--tr:0px;--tb:0px;--tl:0px}
+html[data-tabs=bottom] .app{height:calc(100vh - var(--tb));height:calc(100dvh - var(--tb))}
+.app{overflow:clip}
+/* side tabs take width away from the toolbar: tighten it, and wrap to a second row if it still does not fit */
+html:not([data-platform=android])[data-tabs=left]:not([data-tabs-hide]) .topbar,html:not([data-platform=android])[data-tabs=right]:not([data-tabs-hide]) .topbar{flex-wrap:wrap;height:auto;min-height:calc(56px*var(--u));row-gap:calc(6px*var(--u));padding-top:calc(6px*var(--u));padding-bottom:calc(6px*var(--u));gap:calc(8px*var(--u))}
+html:not([data-platform=android])[data-tabs=left]:not([data-tabs-hide]) .proj,html:not([data-platform=android])[data-tabs=right]:not([data-tabs-hide]) .proj{flex:0 1 auto;width:calc(150px*var(--u))}
+@media (max-width:1400px){html:not([data-platform=android])[data-tabs=left]:not([data-tabs-hide]) .brand,html:not([data-platform=android])[data-tabs=right]:not([data-tabs-hide]) .brand,html:not([data-platform=android])[data-tabs=left]:not([data-tabs-hide]) .file-name,html:not([data-platform=android])[data-tabs=right]:not([data-tabs-hide]) .file-name,html:not([data-platform=android])[data-tabs=left]:not([data-tabs-hide]) .topbar .tool-sep,html:not([data-platform=android])[data-tabs=right]:not([data-tabs-hide]) .topbar .tool-sep{display:none}html:not([data-platform=android])[data-tabs=left]:not([data-tabs-hide]) .search-wrap,html:not([data-platform=android])[data-tabs=right]:not([data-tabs-hide]) .search-wrap{flex-basis:calc(120px*var(--u))}html:not([data-platform=android])[data-tabs=left]:not([data-tabs-hide]) .proj,html:not([data-platform=android])[data-tabs=right]:not([data-tabs-hide]) .proj{width:calc(110px*var(--u))}html:not([data-platform=android])[data-tabs=left]:not([data-tabs-hide]) .topbar .btn,html:not([data-platform=android])[data-tabs=right]:not([data-tabs-hide]) .topbar .btn{padding:0 calc(7px*var(--u));letter-spacing:0}html:not([data-platform=android])[data-tabs=left]:not([data-tabs-hide]) .tools,html:not([data-platform=android])[data-tabs=right]:not([data-tabs-hide]) .tools{gap:calc(5px*var(--u))}}
+html[data-tabs=left] .app{margin-left:var(--tl)}
+html[data-tabs=right] .app{margin-right:var(--tr)}
+html[data-tabs=bottom] .tabbar,html[data-tabs=left] .tabbar,html[data-tabs=right] .tabbar,html[data-tabs-hide] .tabbar{position:fixed;z-index:120}
+html[data-tabs=top] .tabbar{top:0;left:0;right:0}
+html[data-tabs=bottom] .tabbar{left:0;right:0;bottom:0;height:calc(38px*var(--u));align-items:flex-start;padding-top:0;padding-bottom:calc(6px*var(--u))}
+html[data-tabs=bottom] .tab{border-radius:0 0 calc(10px*var(--u)) calc(10px*var(--u))}
+html[data-tabs=bottom] .tab[aria-selected=true]{box-shadow:inset 0 -2px 0 var(--accent)}
+html[data-tabs=left] .tabbar,html[data-tabs=right] .tabbar{top:0;bottom:0;width:var(--tside);flex-direction:column;align-items:stretch;padding:calc(10px*var(--u)) calc(6px*var(--u))}
+html[data-tabs=left] .tabbar{left:0;border-right:1px solid var(--border)}
+html[data-tabs=right] .tabbar{right:0;border-left:1px solid var(--border)}
+html[data-tabs=left] .tab-list,html[data-tabs=right] .tab-list{flex-direction:column;overflow-x:hidden;overflow-y:auto;min-height:0}
+html[data-tabs=left] .tab,html[data-tabs=right] .tab{flex:0 0 auto;width:100%;height:calc(36px*var(--u));border-radius:calc(9px*var(--u));touch-action:pan-y}
+html[data-tabs=left] .tab[aria-selected=true]{box-shadow:inset 3px 0 0 var(--accent)}
+html[data-tabs=right] .tab[aria-selected=true]{box-shadow:inset -3px 0 0 var(--accent)}
+html[data-tabs=left] .tab-add,html[data-tabs=right] .tab-add{width:100%}
+/* hidden: slides in over the page */
+html[data-tabs-hide] .tabbar{transition:transform .24s cubic-bezier(.2,.8,.2,1),box-shadow .24s;background:color-mix(in srgb,var(--text) 7%,var(--pn))}
+html[data-tabs-hide][data-tabs=top] .tabbar:not(.show){transform:translateY(-105%)}
+html[data-tabs-hide][data-tabs=bottom] .tabbar:not(.show){transform:translateY(105%)}
+html[data-tabs-hide][data-tabs=left] .tabbar:not(.show){transform:translateX(-105%)}
+html[data-tabs-hide][data-tabs=right] .tabbar:not(.show){transform:translateX(105%)}
+html[data-tabs-hide] .tabbar.show{box-shadow:var(--shadow-lg)}
+/* a small mark on the edge shows where the hidden tabs are */
+.tab-hint{position:fixed;z-index:119;display:none;pointer-events:none;border-radius:99px;background:var(--accent);opacity:.45}
+html[data-tabs-hide] .tab-hint{display:block}
+html[data-tabs=top] .tab-hint,html[data-tabs=bottom] .tab-hint{left:calc(50% - 32px);width:64px;height:3px}
+html[data-tabs=left] .tab-hint,html[data-tabs=right] .tab-hint{top:calc(50% - 32px);height:64px;width:3px}
+html[data-tabs=top] .tab-hint{top:1px}html[data-tabs=bottom] .tab-hint{bottom:1px}html[data-tabs=left] .tab-hint{left:1px}html[data-tabs=right] .tab-hint{right:1px}
+.toasts{margin:0 0 var(--tb) var(--tl)}
+.mod-bar{margin-bottom:var(--tb)}
+@media (min-width:901px){.bg-pop{margin-right:var(--tr)}}
+@media (prefers-reduced-motion:reduce){html[data-tabs-hide] .tabbar{transition:none}}
+/* bottom buttons and side panels stay clear of a visible tab bar */
+.trash-dock{margin:0 0 var(--tb) calc((var(--tl) - var(--tr)) / 2)}
+.side-panel{margin:var(--tt) var(--tr) var(--tb) 0}
+/* visible side tabs: a narrow strip with the names written vertically */
+html[data-tabs=left]:not([data-tabs-hide]) .tabbar,html[data-tabs=right]:not([data-tabs-hide]) .tabbar{width:calc(40px*var(--u));padding:calc(8px*var(--u)) calc(4px*var(--u))}
+html[data-tabs=left]:not([data-tabs-hide]) .tab,html[data-tabs=right]:not([data-tabs-hide]) .tab{display:flex;justify-content:center;align-items:center;height:auto;min-width:0;min-height:calc(56px*var(--u));padding:calc(12px*var(--u)) 0}
+html[data-tabs=left]:not([data-tabs-hide]) .tab span,html[data-tabs=right]:not([data-tabs-hide]) .tab span{writing-mode:vertical-rl;text-orientation:upright;letter-spacing:0;line-height:1.2;max-height:calc(220px*var(--u));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* hidden top / bottom tabs slide out exactly as tall as the toolbar and cover it completely */
+html[data-tabs-hide][data-tabs=top] .tabbar,html[data-tabs-hide][data-tabs=bottom] .tabbar{height:var(--barh,calc(56px*var(--u)));align-items:center;padding-top:0;padding-bottom:0;background:color-mix(in srgb,var(--text) 7%,var(--panel))}
+html[data-tabs-hide][data-tabs=top] .tab,html[data-tabs-hide][data-tabs=bottom] .tab{height:calc(38px*var(--u));border-radius:calc(10px*var(--u))}
+html[data-tabs-hide][data-tabs=top] .tab[aria-selected=true],html[data-tabs-hide][data-tabs=bottom] .tab[aria-selected=true]{background:var(--panel)}
+html[data-tabs-hide][data-tabs=top] .tab-add,html[data-tabs-hide][data-tabs=bottom] .tab-add{height:calc(38px*var(--u))}
+html[data-platform=android][data-fs][data-tabs=top][data-tabs-hide] .tabbar{padding-top:env(safe-area-inset-top,0px)}
+/* visible bottom tabs: whole pills, centred in the bar */
+html[data-tabs=bottom]:not([data-tabs-hide]){--tb:calc(44px*var(--u))}
+html[data-tabs=bottom]:not([data-tabs-hide]) .tabbar{height:var(--tb);box-sizing:border-box;align-items:center;padding-top:0;padding-bottom:0;border-top:1px solid var(--border)}
+html[data-tabs=bottom]:not([data-tabs-hide]) .tab-list{gap:6px}
+html[data-tabs=bottom]:not([data-tabs-hide]) .tab{background:color-mix(in srgb,var(--panel) 65%,transparent);box-shadow:inset 0 0 0 1px var(--border);height:calc(32px*var(--u));border-radius:99px;padding:0 calc(16px*var(--u));text-align:center}
+html[data-tabs=bottom]:not([data-tabs-hide]) .tab[aria-selected=true]{background:var(--panel);box-shadow:inset 0 0 0 1.5px var(--accent)}
+html[data-tabs=bottom]:not([data-tabs-hide]) .tab-add{border-radius:99px}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></symbol><symbol id="i-redo" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></symbol><symbol id="i-history" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a1.6 1.6 0 0 0 1.6 1.5h6.8A1.6 1.6 0 0 0 17 19l1-12M9 7V4.5h6V7"/></symbol><symbol id="i-broom" viewBox="0 0 24 24"><path d="M19.5 4.5 12.5 11.5"/><path d="M9.5 11.5l3 3-3 5c-2.2.3-4.4-.3-5.5-1.2 1.6-.9 2.6-2.3 3.3-4.3z"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M9 4h6l-1 5 3 3v1.5H7V12l3-3z"/><path d="M12 13.5V20"/></symbol><symbol id="i-pin2" viewBox="0 0 24 24"><g transform="translate(-1.44 3.3) scale(.72)"><path d="M9 4h6l-1 5 3 3v1.5H7V12l3-3z"/><path d="M12 13.5V20"/></g><g transform="translate(8.16 3.3) scale(.72)"><path d="M9 4h6l-1 5 3 3v1.5H7V12l3-3z"/><path d="M12 13.5V20"/></g></symbol><symbol id="i-view-v" viewBox="0 0 24 24"><rect x="4" y="4.5" width="16" height="4" rx="1.4"/><rect x="4" y="10" width="16" height="4" rx="1.4"/><rect x="4" y="15.5" width="16" height="4" rx="1.4"/></symbol><symbol id="i-view-h" viewBox="0 0 24 24"><rect x="4" y="4" width="4" height="16" rx="1.4"/><rect x="10" y="4" width="4" height="16" rx="1.4"/><rect x="16" y="4" width="4" height="16" rx="1.4"/></symbol><symbol id="i-contrast" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor"/></symbol><symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-4.5 4 3.5 3-2.5 4 3.5"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-restore" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4.5v4h4"/></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M7 3.5h7l4 4V19a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5z"/><path d="M14 3.5V8h4"/></symbol><symbol id="i-inbox" viewBox="0 0 24 24"><path d="M4 13l2.5-7.5h11L20 13v5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18z"/><path d="M4 13h4.5l1 2.5h5l1-2.5H20"/></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V5M7.5 9.5 12 5l4.5 4.5M5 19h14"/></symbol><symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol><symbol id="i-shrink" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></symbol><symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><path d="M12.2 2h-.4a2 2 0 0 0-2 2v.2a2 2 0 0 1-1 1.7l-.4.2a2 2 0 0 1-2 0l-.2-.1a2 2 0 0 0-2.7.7l-.2.4a2 2 0 0 0 .7 2.7l.2.1a2 2 0 0 1 1 1.7v.5a2 2 0 0 1-1 1.7l-.2.1a2 2 0 0 0-.7 2.7l.2.4a2 2 0 0 0 2.7.7l.2-.1a2 2 0 0 1 2 0l.4.2a2 2 0 0 1 1 1.7V20a2 2 0 0 0 2 2h.4a2 2 0 0 0 2-2v-.2a2 2 0 0 1 1-1.7l.4-.2a2 2 0 0 1 2 0l.2.1a2 2 0 0 0 2.7-.7l.2-.4a2 2 0 0 0-.7-2.7l-.2-.1a2 2 0 0 1-1-1.7v-.5a2 2 0 0 1 1-1.7l.2-.1a2 2 0 0 0 .7-2.7l-.2-.4a2 2 0 0 0-2.7-.7l-.2.1a2 2 0 0 1-2 0l-.4-.2a2 2 0 0 1-1-1.7V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-split" viewBox="0 0 24 24"><circle cx="6" cy="6.5" r="2.3"/><circle cx="6" cy="17.5" r="2.3"/><path d="M8 8l12 9M8 16l12-9"/></symbol><symbol id="i-archive" viewBox="0 0 24 24"><path d="M3.5 5h17v4.5h-17z"/><path d="M5 9.5V18a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 18V9.5"/><path d="M10 13.5h4"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect x="6" y="5" width="12" height="15.5" rx="2"/><path d="M9.5 5V4a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v1"/><path d="M9.5 11h5M9.5 14.5h5"/></symbol><symbol id="i-dup" viewBox="0 0 24 24"><rect x="4" y="8" width="11.5" height="12" rx="2"/><path d="M8.5 4h9A2.5 2.5 0 0 1 20 6.5V16"/><path d="M9.75 11.5v5M7.25 14h5"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14"/></symbol><symbol id="i-dots" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.7" fill="currentColor" stroke="none"/></symbol></defs></svg>
 <div class="bg-layer" id="bgLayer"><div class="bg-img" id="bgImg"></div></div>
 <div class="app">
+
+  <nav class="tabbar" id="tabbar" aria-label="Проекты"><div class="tab-list" id="tabList" role="tablist"></div><button class="tab-add" id="tabAdd" title="Новая вкладка" aria-label="Новая вкладка">+</button><button class="tab-add tab-trash" id="tabTrashBtn" title="Корзина вкладок" aria-label="Корзина вкладок"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-trash"/></svg></button></nav>
+
+  <div class="tab-hint" aria-hidden="true"></div>
 
   <header class="topbar">
     <div class="brand">NOEM.CARDS</div>
@@ -731,10 +847,23 @@ html[data-platform=android][data-orient=landscape] .set-close{display:inline-fle
     <label class="sl"><span>Масштаб интерфейса</span><output id="uiScaleOut"></output><input type="range" id="uiScale" min="80" max="150" step="5"></label>
     <label class="sl"><span>Ширина колонок</span><output id="colWOut"></output><input type="range" id="colW" min="70" max="170" step="5"></label>
     <div class="bg-row"><button class="btn" id="btnUiReset">Сбросить</button></div>
+    <h3 class="sub">Вкладки</h3>
+    <div class="bg-row" id="tabPosRow"><button class="btn" data-pos="top">Сверху</button><button class="btn" data-pos="bottom">Снизу</button><button class="btn" data-pos="left">Слева</button><button class="btn" data-pos="right">Справа</button></div>
+    <div class="bg-row"><button class="btn" id="tabHideBtn" role="switch"></button></div>
+     <div class="bg-row"><button class="btn" id="btnTabTrash">Корзина вкладок<span class="badge" id="tabTrashCount">0</span></button></div>
     <h3 class="sub">Слайдеры прокрутки</h3><div class="bg-row"><button class="btn" id="railTopBtn">Сверху</button><button class="btn" id="railBotBtn">Снизу</button></div>
     <h3 class="sub">Палитра</h3><div class="chips" id="palList"></div>
     <h3 class="sub">Фон</h3><div class="chips" id="bgpList"></div>
     <h3 class="sub">Оформление колонок</h3><div class="chips" id="csList"></div>
+  </div>
+
+  <div class="tt-win" id="tabTrashWin" role="dialog" aria-labelledby="tabTrashTitle">
+    <div class="tt-head" id="tabTrashHead">
+      <h2 id="tabTrashTitle">Корзина вкладок<span class="badge" id="tabTrashCount2">0 / 20</span></h2>
+      <button class="mini" id="tabTrashClose" title="Закрыть" aria-label="Закрыть"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="tt-list" id="tabTrashList"></div>
+    <div class="tt-foot"><p>Здесь хранятся последние 20 удалённых вкладок.</p><button class="btn danger" id="tabTrashEmpty">Очистить корзину</button></div>
   </div>
 
   <div class="modal" id="hkModal">
@@ -868,7 +997,7 @@ const vmods = { shift:false, alt:false, ctrl:false };
 
 /* ---------------- HOTKEYS (v3.1) ---------------- */
 /* ВАЖНО: при каждом изменении файла обновляйте APP_VERSION (и имя файла) */
-const APP_VERSION = '4.8';
+const APP_VERSION = '5.8';
 $('appVer').textContent = 'v' + APP_VERSION;
 const HK_DEFS = [
   { sec:'Клавиатура', id:'undo',     def:'Ctrl+Z',       txt:'Отменить действие' },
@@ -1001,6 +1130,16 @@ function normTrashCol(c){
   };
 }
 function normalize(data){
+  if(data && Array.isArray(data.tabs) && data.tabs.length){
+    const list = data.tabs.map(t => ({ id: t.id || uid(), st: normalize(Object.assign({}, t, { tabs: null, theme: data.theme })) }));
+    const act = list.find(t => t.id === data.activeTab) || list[0];
+    const trashed = (Array.isArray(data.tabTrash) ? data.tabTrash : []).slice(0, TAB_TRASH_MAX).map(t => {
+      try{ return { id: t.id || uid(), st: normalize(Object.assign({}, t, { tabs:null, tabTrash:null, theme:data.theme })), at: +t.deletedAt || Date.now(), idx: Number.isInteger(t.idx) ? t.idx : 1e9 }; }
+      catch(_){ return null; }
+    }).filter(Boolean);
+    act.st._ws = { list, active: act.id, tabTrash: trashed };
+    return act.st;
+  }
   if(!data || !Array.isArray(data.columns)) throw new Error('Неверный формат файла');
   let cols = data.columns.map(c => ({
     id: c.id || uid(),
@@ -3206,20 +3345,29 @@ function saveLocal(){
     writeLocal();
   }, 250);
 }
+function serializeTab(id, st){
+  return {
+    id,
+    name: st.name || DEFAULT_NAME,
+    columns: st.columns,
+    groups: st.groups || [],
+    trash: st.trash,
+    trashCols: st.trashCols || [],
+    archive: st.archive || [],
+    archiveCols: st.archiveCols || [],
+    bg: st.bg || null
+  };
+}
 function serialize(){
   return {
     app: 'noemcards',
-    version: 2,
+    version: 3,
     savedAt: new Date().toISOString(),
-    name: state.name || DEFAULT_NAME,
+    name: tabs[0] === curTab() ? state.name : tabs[0].st.name,
     theme: state.theme,
-    columns: state.columns,
-    groups: state.groups || [],
-    trash: state.trash,
-    trashCols: state.trashCols || [],
-    archive: state.archive || [],
-    archiveCols: state.archiveCols || [],
-    bg: state.bg || null
+    activeTab: activeTabId,
+    tabs: tabs.map(t => serializeTab(t.id, t.id === activeTabId ? state : t.st)),
+    tabTrash: tabTrash.map(t => Object.assign(serializeTab(t.id, t.st), { deletedAt: t.at, idx: t.idx }))
   };
 }
 function loadLocal(){
@@ -3248,7 +3396,8 @@ function setFileName(name){
   if(typeof updateFolderUI === 'function' && typeof dirHandle !== 'undefined') updateFolderUI();
 }
 function safeFileBase(){
-  return String(state.name || DEFAULT_NAME).replace(/[\\/:*?"<>|]+/g, '').trim() || 'noem-cards';
+  /* the file is named after the first tab, so switching tabs does not change it */
+  return String((tabs[0] && tabs[0] !== curTab() ? tabs[0].st.name : state.name) || DEFAULT_NAME).replace(/[\\/:*?"<>|]+/g, '').trim() || 'noem-cards';
 }
 /* "Save": with a permanent folder connected it writes there; otherwise to the known file; with no path yet it behaves like "Save as" */
 async function saveSilent(){
@@ -3341,7 +3490,8 @@ function applyLoaded(text, name){
   let data;
   try{ data = JSON.parse(text); }
   catch(err){ toast('Не удалось прочитать файл: невалидный JSON', true); return; }
-  try{ state = normalize(data); }
+  const keepTab = activeTabId;
+  try{ adoptTabs(normalize(data), keepTab); }
   catch(err){ toast('Не удалось открыть: ' + err.message, true); return; }
   folderFileName = null; folderReady = false;
   organizeColumns();
@@ -3352,6 +3502,7 @@ function applyLoaded(text, name){
   hpos = -1;
   pushHistory('Проект открыт');
   render();
+  renderTabs();
   updateHistoryUI();
   saveLocal();
   setFileName(name || null);
@@ -3412,7 +3563,7 @@ async function idbDel(k){
   const db = await idbOpen();
   return new Promise((res, rej) => { const t = db.transaction('h', 'readwrite'); t.objectStore('h').delete(k); t.oncomplete = () => res(); t.onerror = () => rej(t.error); });
 }
-function sigNow(){ const o = serialize(); delete o.savedAt; return JSON.stringify(o); }
+function sigNow(){ const o = serialize(); delete o.savedAt; delete o.activeTab; return JSON.stringify(o); }
 async function dirPerm(request){
   if(!dirHandle) return false;
   try{
@@ -3623,7 +3774,7 @@ document.addEventListener('paste', e => {
   const text = String((e.clipboardData && e.clipboardData.getData('text/plain')) || '').replace(/\r\n?/g, '\n').trim();
   if(!text) return;
   const el = lastMouse ? document.elementFromPoint(lastMouse.x, lastMouse.y) : null;
-  if(el && el.closest('#trashPanel,#archivePanel,#setPop,#bgPop,.modal')) return;
+  if(el && el.closest('#trashPanel,#archivePanel,#setPop,#bgPop,#tabTrashWin,.modal')) return;
   e.preventDefault();
   const groupCol = g => g ? (state.columns.find(c => c.gid === g.id && c.id === g.active) || state.columns.find(c => c.gid === g.id)) : null;
   let col = null;
@@ -3764,11 +3915,12 @@ const bgLayer = $('bgLayer'), bgPop = $('bgPop'), bgDrop = $('bgDrop'), bgFile =
 let bgWarned = false;
 
 function writeLocal(){
-  const s = serialize(), bg = s.bg;
-  delete s.bg;
+  const s = serialize(), bgs = {};
+  s.tabs.forEach(t => { if(t.bg && t.bg.src) bgs[t.id] = t.bg; delete t.bg; });
+  s.tabTrash.forEach(t => { if(t.bg && t.bg.src) bgs[t.id] = t.bg; delete t.bg; });
   try{ localStorage.setItem(LS_KEY, JSON.stringify(s)); }catch(_){}
   try{
-    if(bg && bg.src) localStorage.setItem(BG_KEY, JSON.stringify(bg));
+    if(Object.keys(bgs).length) localStorage.setItem(BG_KEY, JSON.stringify({ tabs: bgs }));
     else localStorage.removeItem(BG_KEY);
   }catch(_){
     if(!bgWarned){ bgWarned = true; toast('Фон тяжёлый для автосохранения — он сохранится в файле проекта', true); }
@@ -4276,11 +4428,13 @@ projName.addEventListener('focus', () => { projPrev = state.name || DEFAULT_NAME
 projName.addEventListener('input', () => {
   projSizer.textContent = (projName.value || DEFAULT_NAME) + '\u00a0';
   state.name = projName.value;
+  renderTabs();
   saveLocal();
 });
 projName.addEventListener('blur', () => {
   state.name = projName.value.trim() || DEFAULT_NAME;
   syncProjName();
+  renderTabs();
   saveLocal();
 });
 projName.addEventListener('keydown', e => {
@@ -4288,18 +4442,491 @@ projName.addEventListener('keydown', e => {
   else if(e.key === 'Escape'){ e.preventDefault(); projName.value = projPrev; projName.blur(); }
 });
 
+/* ---------------- TABS ---------------- */
+/* every tab is a separate project inside one .noemcards; `state` is always the active one */
+let tabs = [], activeTabId = null;
+/* v5.5: deleted tabs wait here (newest first): { id, st, at (deleted when), idx (where it stood) } */
+const TAB_TRASH_MAX = 20;
+let tabTrash = [];
+const curTab = () => tabs.find(t => t.id === activeTabId);
+function adoptTabs(st, preferId){
+  const ws = st._ws || { list:[{ id: uid(), st }], active: null };
+  delete st._ws;
+  tabs = ws.list;
+  tabTrash = ws.tabTrash || [];
+  const act = tabs.find(t => t.id === preferId) || tabs.find(t => t.id === ws.active) || tabs[0];
+  activeTabId = act.id;
+  state = act.st;
+  renderTabTrash();
+}
+function restoreBgs(text){
+  const disk = normalize(JSON.parse(text)), ws = disk._ws;
+  tabs.forEach(t => {
+    const st = t.id === activeTabId ? state : t.st;
+    const d = ws && ws.list.find(x => x.id === t.id);
+    if(!st.bg) st.bg = d ? d.st.bg : (!ws ? disk.bg : null);
+  });
+  tabTrash.forEach(t => {
+    const d = ws && ws.tabTrash && ws.tabTrash.find(x => x.id === t.id);
+    if(!t.st.bg && d) t.st.bg = d.st.bg;
+  });
+}
+const tabsVertical = () => tabCfg.pos === 'left' || tabCfg.pos === 'right';
+/* scrolls only the strip itself (scrollIntoView would also shift the page while the bar is hidden) */
+function revealTab(b){
+  const l = $('tabList'), v = tabsVertical();
+  const at = v ? b.offsetTop : b.offsetLeft, size = v ? b.offsetHeight : b.offsetWidth;
+  const key = v ? 'scrollTop' : 'scrollLeft', view = v ? l.clientHeight : l.clientWidth;
+  if(at < l[key]) l[key] = at; else if(at + size > l[key] + view) l[key] = at + size - view;
+}
+function renderTabs(){
+  if(tabDrag) endTabDrag(false, true);
+  const list = $('tabList');
+  list.innerHTML = '';
+  tabs.forEach(t => {
+    const b = document.createElement('button');
+    const on = t.id === activeTabId, name = (on ? state : t.st).name || DEFAULT_NAME;
+    b.type = 'button'; b.className = 'tab'; b.setAttribute('role', 'tab');
+    b.setAttribute('aria-selected', on); b.title = name;
+    b.appendChild(document.createElement('span')).textContent = name;
+    b.addEventListener('click', () => { if(!tabNoClick) switchTab(t.id); });
+    b.addEventListener('pointerdown', e => startTabDrag(e, b, t.id));
+    b.addEventListener('contextmenu', e => { e.preventDefault(); e.stopPropagation(); if(tabPointer !== 'touch') tabMenu(b, t.id); });
+    list.appendChild(b);
+    if(on) requestAnimationFrame(() => revealTab(b));
+  });
+}
+/* keep what belongs to the tab being left: state, undo history, scroll */
+function stashTab(){
+  if(document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+  const t = curTab();
+  if(t) Object.assign(t, { st: state, history, hpos, x: boardScroll.scrollLeft, y: boardScroll.scrollTop });
+}
+function showTab(id){
+  const theme = state.theme, t = tabs.find(x => x.id === id);
+  activeTabId = id;
+  state = t.st;
+  state.theme = theme;
+  clearSelection();
+  newCards.clear();
+  searchInput.value = ''; searchQuery = ''; searchWrap.classList.remove('has-value');
+  history = t.history || [];
+  hpos = t.history ? t.hpos : -1;
+  organizeColumns();
+  applyBg();
+  syncProjName();
+  if(!t.history) pushHistory('Вкладка открыта');
+  render();
+  updateHistoryUI();
+  renderTabs();
+  boardScroll.scrollLeft = t.x || 0; boardScroll.scrollTop = t.y || 0;
+  projName.dispatchEvent(new Event('input'));
+}
+function switchTab(id){
+  if(id === activeTabId) return;
+  stashTab();
+  showTab(id);
+}
+function insertTab(st, at){
+  stashTab();
+  const t = { id: uid(), st };
+  tabs.splice(at, 0, t);
+  showTab(t.id);
+}
+function freeTabName(base){
+  const have = new Set(tabs.map(t => (t.id === activeTabId ? state : t.st).name));
+  let name = base, n = 1;
+  while(have.has(name)) name = base.slice(0, 55) + ' ' + (++n);
+  return name;
+}
+function addTab(){
+  const st = defaultState();
+  st.name = freeTabName(DEFAULT_NAME);
+  st.bg = null;
+  insertTab(st, tabs.length);
+}
+function duplicateTab(id){
+  stashTab();
+  const i = tabs.findIndex(t => t.id === id);
+  const st = clone(tabs[i].st);
+  st.name = freeTabName((st.name || DEFAULT_NAME).slice(0, 50) + ' (копия)');
+  insertTab(st, i + 1);
+}
+async function renameTab(id){
+  const t = tabs.find(x => x.id === id);
+  const v = await askModal({ title:'Переименовать вкладку', value: (id === activeTabId ? state : t.st).name, ok:'Переименовать' });
+  if(!v || !v.trim() || !tabs.includes(t)) return;
+  (id === activeTabId ? state : t.st).name = v.trim().slice(0, 60);
+  syncProjName();
+  renderTabs();
+  saveLocal();
+}
+/* moves a tab to the tab trash with no questions asked (also used when a tab is dropped on the trash button) */
+function trashTab(id){
+  if(tabs.length < 2){ toast('Это единственная вкладка: удалить её нельзя', true); return; }
+  const i = tabs.findIndex(x => x.id === id);
+  if(i < 0) return;
+  const t = tabs[i], wasActive = id === activeTabId;
+  tabTrash.unshift({ id: t.id, st: wasActive ? state : t.st, at: Date.now(), idx: i });
+  if(tabTrash.length > TAB_TRASH_MAX) tabTrash.length = TAB_TRASH_MAX;
+  tabs.splice(i, 1);
+  if(wasActive) showTab(tabs[Math.min(i, tabs.length - 1)].id);
+  else renderTabs();
+  renderTabTrash();
+  saveLocal();
+  toast('Вкладка перемещена в корзину вкладок');
+}
+async function deleteTab(id){
+  if(tabs.length < 2){ toast('Это единственная вкладка: удалить её нельзя', true); return; }
+  const t = tabs.find(x => x.id === id);
+  const full = tabTrash.length >= TAB_TRASH_MAX;
+  const ok = await askModal({ title:'Удалить вкладку?', text:'Вкладка «' + (id === activeTabId ? state : t.st).name + '» вместе с карточками, корзиной и архивом переедет в корзину вкладок — оттуда её можно восстановить.' + (full ? ' Корзина вкладок заполнена (' + TAB_TRASH_MAX + '): самая старая вкладка в ней удалится навсегда.' : ''), ok:'Удалить', danger:true });
+  if(!ok || !tabs.includes(t)) return;
+  trashTab(id);
+}
+function tabMenu(anchor, id){
+  openCtxMenu(anchor, [
+    { label:'Переименовать', fn: () => renameTab(id) },
+    { label:'Дублировать', fn: () => duplicateTab(id) },
+    { label:'Удалить', danger:true, fn: () => deleteTab(id) }
+  ]);
+}
+/* ---- tab trash (v5.5): a floating window opened from the settings ---- */
+const ttWin = $('tabTrashWin'), ttList = $('tabTrashList'), ttEmptyBtn = $('tabTrashEmpty');
+const ruPl = (n, a, b, c) => { const m = n % 100, d = n % 10; return (m > 10 && m < 15) ? c : d === 1 ? a : (d >= 2 && d <= 4) ? b : c; };
+function renderTabTrash(){
+  const n = tabTrash.length;
+  $('tabTrashCount').textContent = n;
+  $('tabTrashCount2').textContent = n + ' / ' + TAB_TRASH_MAX;
+  $('tabTrashBtn').title = 'Корзина вкладок' + (n ? ' (' + n + ')' : '');
+  ttEmptyBtn.disabled = !n;
+  ttList.innerHTML = '';
+  if(!n){
+    const d = document.createElement('div');
+    d.className = 'empty-hint';
+    d.innerHTML = 'Здесь пока пусто.<br>Удалённые вкладки появятся здесь.';
+    ttList.appendChild(d);
+    return;
+  }
+  tabTrash.forEach(e => {
+    const cols = e.st.columns || [];
+    const cards = cols.reduce((sum, c) => sum + (c.cards ? c.cards.length : 0), 0);
+    const when = new Date(e.at).toLocaleString('ru-RU', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' });
+    const row = document.createElement('div');
+    row.className = 'tt-row';
+    const info = document.createElement('div');
+    info.className = 'tt-info';
+    info.innerHTML = '<b title="' + esc(e.st.name || DEFAULT_NAME) + '">' + esc(e.st.name || DEFAULT_NAME) + '</b>' +
+                     '<span>' + cards + ' ' + ruPl(cards, 'карточка', 'карточки', 'карточек') + ' · удалена ' + esc(when) + '</span>';
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'btn'; b.textContent = 'Восстановить';
+    b.addEventListener('click', () => restoreTab(e.id));
+    row.append(info, b);
+    ttList.appendChild(row);
+  });
+}
+function restoreTab(tid){
+  const i = tabTrash.findIndex(x => x.id === tid);
+  if(i < 0) return;
+  const e = tabTrash.splice(i, 1)[0];
+  const st = e.st;
+  st.name = freeTabName((st.name || DEFAULT_NAME).slice(0, 60));
+  stashTab();
+  const id = tabs.some(t => t.id === e.id) ? uid() : e.id;
+  tabs.splice(Math.min(e.idx, tabs.length), 0, { id, st });
+  showTab(id);
+  renderTabTrash();
+  saveLocal();
+  toast('Вкладка «' + st.name + '» восстановлена');
+}
+async function emptyTabTrash(){
+  const n = tabTrash.length;
+  if(!n) return;
+  const ok = await askModal({
+    title: 'Очистить корзину вкладок?',
+    text: 'Все удалённые вкладки (' + n + ') будут удалены навсегда вместе с карточками, корзиной и архивом. Восстановить их будет нельзя.',
+    ok: 'Очистить', danger: true
+  });
+  if(!ok || !tabTrash.length) return;
+  tabTrash = [];
+  renderTabTrash();
+  saveLocal();
+  toast('Корзина вкладок очищена');
+}
+function clampTtWin(){
+  if(!ttWin.classList.contains('moved')) return;
+  const r = ttWin.getBoundingClientRect();
+  ttWin.style.left = Math.max(0, Math.min(r.left, innerWidth - r.width)) + 'px';
+  ttWin.style.top = Math.max(0, Math.min(r.top, innerHeight - 48)) + 'px';
+}
+function openTabTrash(){
+  setPop.classList.remove('open');
+  renderTabTrash();
+  ttWin.classList.add('open');
+  $('tabTrashBtn').classList.add('on');
+  clampTtWin();
+}
+function closeTabTrash(){ ttWin.classList.remove('open'); $('tabTrashBtn').classList.remove('on'); }
+$('btnTabTrash').addEventListener('click', openTabTrash);
+$('tabTrashBtn').addEventListener('click', () => { if(ttWin.classList.contains('open')) closeTabTrash(); else openTabTrash(); });
+$('tabTrashClose').addEventListener('click', closeTabTrash);
+ttEmptyBtn.addEventListener('click', emptyTabTrash);
+window.addEventListener('resize', clampTtWin);
+document.addEventListener('keydown', e => {
+  if(e.key !== 'Escape' || !ttWin.classList.contains('open') || modal.classList.contains('open')) return;
+  const a = document.activeElement;
+  if(a && a !== document.body && !ttWin.contains(a)) return;
+  e.preventDefault();
+  closeTabTrash();
+});
+/* the window is dragged by its header */
+let ttDrag = null;
+const ttHead = $('tabTrashHead');
+ttHead.addEventListener('pointerdown', e => {
+  if(e.button > 0 || e.target.closest('button')) return;
+  const r = ttWin.getBoundingClientRect();
+  ttWin.classList.add('moved', 'drag');
+  ttWin.style.left = r.left + 'px'; ttWin.style.top = r.top + 'px';
+  ttWin.style.right = 'auto'; ttWin.style.width = r.width + 'px';
+  ttDrag = { dx: e.clientX - r.left, dy: e.clientY - r.top };
+  try{ ttHead.setPointerCapture(e.pointerId); }catch(_){}
+  e.preventDefault();
+});
+ttHead.addEventListener('pointermove', e => {
+  if(!ttDrag) return;
+  const r = ttWin.getBoundingClientRect();
+  ttWin.style.left = Math.max(0, Math.min(e.clientX - ttDrag.dx, innerWidth - r.width)) + 'px';
+  ttWin.style.top = Math.max(0, Math.min(e.clientY - ttDrag.dy, innerHeight - 48)) + 'px';
+});
+const ttDragEnd = () => { ttDrag = null; ttWin.classList.remove('drag'); };
+ttHead.addEventListener('pointerup', ttDragEnd);
+ttHead.addEventListener('pointercancel', ttDragEnd);
+
+/* drag to reorder. Mouse: just drag. Finger: swipe scrolls the strip, hold picks the tab up, hold and let go opens the menu */
+let tabDrag = null, tabNoClick = false, tabPointer = 'mouse';
+function startTabDrag(e, el, id){
+  tabPointer = e.pointerType;
+  tabNoClick = false;
+  if(e.button !== 0 || tabDrag) return;
+  const list = $('tabList'), els = [...list.children];
+  const d = tabDrag = { el, id, els, list, pid:e.pointerId, touch:e.pointerType === 'touch', v:tabsVertical(), x:tabsVertical() ? e.clientY : e.clientX, px:tabsVertical() ? e.clientY : e.clientX, sc:tabsVertical() ? list.scrollTop : list.scrollLeft,
+    from:els.indexOf(el), to:els.indexOf(el), held:false, on:false, dx:0 };
+  d.sx = d.cx = e.clientX; d.sy = d.cy = e.clientY; d.r0 = el.getBoundingClientRect();
+  d.pos = els.map(n => d.v ? { l:n.offsetTop, w:n.offsetHeight } : { l:n.offsetLeft, w:n.offsetWidth });
+  if(d.touch) d.timer = setTimeout(() => { d.held = true; liftTab(); if(navigator.vibrate) navigator.vibrate(12); }, 350);
+  window.addEventListener('pointermove', moveTabDrag);
+  window.addEventListener('pointerup', upTabDrag);
+  window.addEventListener('pointercancel', cancelTabDrag);
+  window.addEventListener('keydown', keyTabDrag, true);
+}
+function liftTab(){
+  const d = tabDrag;
+  d.list.classList.add('sorting');
+  d.el.classList.add('dragging');
+  if(d.ghost) return;
+  const g = d.el.cloneNode(true), r = d.r0;
+  g.className = 'tab tab-ghost';
+  g.removeAttribute('title');
+  g.style.width = r.width + 'px'; g.style.height = r.height + 'px';
+  g.style.transformOrigin = (d.sx - r.left) + 'px ' + (d.sy - r.top) + 'px';
+  document.body.appendChild(g);
+  d.ghost = g;
+  d.el.style.visibility = 'hidden';
+  moveGhost();
+}
+/* follows the pointer; across the strip it only starts to leave it after a small dead zone */
+function moveGhost(){
+  const d = tabDrag;
+  if(!d || !d.ghost) return;
+  const dead = v => Math.sign(v) * Math.max(0, Math.abs(v) - 14);
+  const dx = d.cx - d.sx, dy = d.cy - d.sy;
+  d.ghost.style.left = (d.r0.left + (d.v ? dead(dx) : dx)) + 'px';
+  d.ghost.style.top = (d.r0.top + (d.v ? dy : dead(dy))) + 'px';
+}
+function placeTabs(){
+  const d = tabDrag, p = d.pos, i = d.from, me = p[i], last = p[p.length - 1];
+  const raw = d.px - d.x + (d.v ? d.list.scrollTop : d.list.scrollLeft) - d.sc;
+  d.dx = Math.max(p[0].l - me.l, Math.min(raw, last.l + last.w - me.l - me.w));
+  let to = i;
+  while(to < p.length - 1 && me.l + me.w + d.dx > p[to + 1].l + p[to + 1].w / 2) to++;
+  if(to === i) while(to > 0 && me.l + d.dx < p[to - 1].l + p[to - 1].w / 2) to--;
+  d.to = to;
+  const step = me.w + (p.length > 1 ? p[1].l - p[0].l - p[0].w : 0);   /* plus the gap of this layout */
+  d.els.forEach((n, j) => {
+    const shift = j === i ? d.dx : (j > i && j <= to) ? -step : (j < i && j >= to) ? step : 0;
+    n.style.transform = shift ? (d.v ? 'translateY(' : 'translateX(') + shift + 'px)' : '';
+  });
+}
+/* near an edge of a long strip it scrolls by itself */
+function scrollTabs(){
+  const d = tabDrag;
+  if(!d || !d.on) return;
+  const r = d.list.getBoundingClientRect();
+  const v = d.px < (d.v ? r.top : r.left) + 36 ? -7 : d.px > (d.v ? r.bottom : r.right) - 36 ? 7 : 0;
+  if(v){ if(d.v) d.list.scrollTop += v; else d.list.scrollLeft += v; placeTabs(); }
+  d.raf = requestAnimationFrame(scrollTabs);
+}
+function moveTabDrag(e){
+  const d = tabDrag;
+  if(!d || e.pointerId !== d.pid) return;
+  d.px = d.v ? e.clientY : e.clientX;
+  d.cx = e.clientX; d.cy = e.clientY;
+  if(!d.on){
+    if(Math.abs(d.px - d.x) < (d.touch ? 8 : 5)) return;
+    if(d.touch && !d.held){ endTabDrag(false, true); return; }
+    d.on = true;
+    liftTab();
+    closeCtx();
+    d.raf = requestAnimationFrame(scrollTabs);
+  }
+  placeTabs();
+  moveGhost();
+  tabTrashHit(e);
+}
+/* v5.7: a tab held over the trash button goes to the tab trash when released */
+function tabTrashHit(e){
+  const d = tabDrag;
+  if(!d) return;
+  const b = $('tabTrashBtn'), r = b.getBoundingClientRect(), pad = 8;
+  const over = tabs.length > 1 && e.clientX >= r.left - pad && e.clientX <= r.right + pad && e.clientY >= r.top - pad && e.clientY <= r.bottom + pad;
+  d.trash = over;
+  b.classList.toggle('over', over);
+  (d.ghost || d.el).classList.toggle('to-trash', over);
+}
+function upTabDrag(e){
+  const d = tabDrag;
+  if(!d || e.pointerId !== d.pid) return;
+  if(d.on && d.trash){ endTabDrag(false, true); trashTab(d.id); }
+  else if(d.on) endTabDrag(true);
+  else {
+    const menu = d.held;
+    endTabDrag(false, true);
+    if(menu){ tabNoClick = true; setTimeout(() => tabMenu(d.el, d.id), 0); }
+  }
+}
+function cancelTabDrag(){ if(tabDrag) endTabDrag(false); }
+function keyTabDrag(e){ if(e.key === 'Escape' && tabDrag){ e.preventDefault(); e.stopPropagation(); endTabDrag(false); } }
+function endTabDrag(commit, now){
+  const d = tabDrag;
+  if(!d || (d.ending && !now)) return;
+  d.ending = true;
+  clearTimeout(d.timer); clearTimeout(d.done); cancelAnimationFrame(d.raf);
+  const finish = () => {
+    window.removeEventListener('pointermove', moveTabDrag);
+    window.removeEventListener('pointerup', upTabDrag);
+    window.removeEventListener('pointercancel', cancelTabDrag);
+    window.removeEventListener('keydown', keyTabDrag, true);
+    tabDrag = null;
+    d.list.classList.remove('sorting');
+    d.el.classList.remove('dragging', 'drop', 'to-trash');
+    d.el.style.visibility = '';
+    if(d.ghost) d.ghost.remove();
+    $('tabTrashBtn').classList.remove('over');
+    d.els.forEach(n => { n.style.transform = ''; });
+  };
+  if(now || !d.on){ finish(); return; }
+  tabNoClick = true;
+  d.on = false;
+  d.pid = null;
+  const to = commit ? d.to : d.from, p = d.pos, me = p[d.from];
+  const end = to > d.from ? p[to].l + p[to].w - me.w - me.l : p[to].l - me.l;
+  if(!commit) d.els.forEach(n => { n.style.transform = ''; });
+  d.el.classList.add('drop');
+  if(d.ghost){
+    const sc = (d.v ? d.list.scrollTop : d.list.scrollLeft) - d.sc;
+    d.ghost.style.transition = 'left .17s ease, top .17s ease, opacity .17s';
+    d.ghost.classList.remove('to-trash');
+    d.ghost.style.transformOrigin = '0 0';
+    d.ghost.style.left = (d.r0.left + (d.v ? 0 : end - sc)) + 'px';
+    d.ghost.style.top = (d.r0.top + (d.v ? end - sc : 0)) + 'px';
+  }
+  d.el.style.transform = (d.v ? 'translateY(' : 'translateX(') + end + 'px)';
+  d.done = setTimeout(() => {
+    finish();
+    if(!commit) return;
+    const i = tabs.findIndex(t => t.id === d.id);
+    tabs.splice(to, 0, tabs.splice(i, 1)[0]);
+    if(d.id !== activeTabId) switchTab(d.id); else renderTabs();
+    saveLocal();
+  }, 170);
+}
+/* once a tab is picked up with a finger, the strip must not scroll under it */
+$('tabList').addEventListener('touchmove', e => { if(tabDrag && (tabDrag.held || tabDrag.on) && e.cancelable) e.preventDefault(); }, { passive:false });
+$('tabAdd').addEventListener('click', addTab);
+$('tabbar').addEventListener('contextmenu', e => e.preventDefault());
+$('tabList').addEventListener('wheel', e => { if(!tabsVertical()) $('tabList').scrollLeft += e.deltaY; }, { passive:true });
+
+/* position and auto-hide are a setting of this device, not of the file */
+const TABS_KEY = 'noemcards.tabs';
+const tabCfg = { pos:'top', hide:false };
+try{
+  const c = JSON.parse(localStorage.getItem(TABS_KEY));
+  if(c){ if(['top','bottom','left','right'].includes(c.pos)) tabCfg.pos = c.pos; tabCfg.hide = !!c.hide; }
+}catch(_){}
+let tabHideTimer = 0, tabNear = false;
+function showTabBar(){ clearTimeout(tabHideTimer); tabHideTimer = 0; $('tabbar').classList.add('show'); }
+function hideTabBarSoon(ms){
+  if(tabHideTimer) return;
+  tabHideTimer = setTimeout(() => {
+    tabHideTimer = 0;
+    /* stays while it is in use: dragging, its menu is open */
+    if(tabNear || tabDrag || (ctxFrom && $('tabbar').contains(ctxFrom))){ if(!tabNear) hideTabBarSoon(400); return; }
+    $('tabbar').classList.remove('show');
+  }, ms || 350);
+}
+function tabZone(e){
+  if(!tabCfg.hide) return;
+  const bar = $('tabbar'), p = tabCfg.pos, edge = e.pointerType === 'touch' ? 20 : 8;
+  const dist = p === 'top' ? e.clientY : p === 'bottom' ? innerHeight - e.clientY : p === 'left' ? e.clientX : innerWidth - e.clientX;
+  const size = tabsVertical() ? bar.offsetWidth : bar.offsetHeight;
+  /* a card or column being dragged to the edge must not pull the tabs out */
+  tabNear = bar.classList.contains('show') ? dist <= size + 12 : dist <= edge && !e.buttons;
+  if(e.pointerType === 'touch' && e.type === 'pointerdown') tabNear = dist <= (bar.classList.contains('show') ? size : edge);
+  if(tabNear) showTabBar(); else if(bar.classList.contains('show')) hideTabBarSoon();
+}
+document.addEventListener('pointermove', tabZone, { passive:true });
+document.addEventListener('pointerdown', tabZone, { passive:true, capture:true });
+document.documentElement.addEventListener('pointerleave', () => { tabNear = false; if(tabCfg.hide) hideTabBarSoon(); });
+function applyTabCfg(preview){
+  const root = document.documentElement;
+  root.dataset.tabs = tabCfg.pos;
+  root.toggleAttribute('data-tabs-hide', tabCfg.hide);
+  $('tabPosRow').querySelectorAll('button').forEach(b => { const on = b.dataset.pos === tabCfg.pos; b.classList.toggle('primary', on); b.setAttribute('aria-pressed', on); });
+  const sw = $('tabHideBtn');
+  sw.textContent = tabCfg.hide ? 'Прятать: включено' : 'Прятать: выключено';
+  sw.classList.toggle('primary', tabCfg.hide);
+  sw.setAttribute('aria-checked', tabCfg.hide);
+  $('tabbar').classList.remove('show');
+  /* after a change the hidden bar peeks out once, so it is clear where it went */
+  if(preview && tabCfg.hide){ tabNear = false; showTabBar(); hideTabBarSoon(1300); }
+  window.dispatchEvent(new Event('resize'));
+}
+function setTabCfg(patch){
+  Object.assign(tabCfg, patch);
+  try{ localStorage.setItem(TABS_KEY, JSON.stringify(tabCfg)); }catch(_){}
+  applyTabCfg(true);
+}
+$('tabPosRow').addEventListener('click', e => { const b = e.target.closest('button'); if(b) setTabCfg({ pos:b.dataset.pos }); });
+$('tabHideBtn').addEventListener('click', () => setTabCfg({ hide:!tabCfg.hide }));
+document.documentElement.dataset.tabs = tabCfg.pos;
+/* the hidden top / bottom bar copies the toolbar height, whatever it currently is */
+const syncBarHeight = () => { const h = document.querySelector('.topbar').offsetHeight; if(h) document.documentElement.style.setProperty('--barh', h + 'px'); };
+if(window.ResizeObserver) new ResizeObserver(syncBarHeight).observe(document.querySelector('.topbar'));
+window.addEventListener('resize', syncBarHeight);
+
 /* ---------------- NEW PROJECT ---------------- */
 async function newProject(){
   const ok = await askModal({
     title: 'Новый проект',
-    text: 'Текущий проект будет закрыт, а несохранённые изменения пропадут. Создать новый?',
+    text: 'Текущий файл со всеми вкладками будет закрыт, а несохранённые изменения пропадут. Создать новый?',
     ok: 'Создать'
   });
   if(!ok) return;
   const theme = state.theme;
-  state = defaultState();
-  state.theme = theme;
-  state.bg = null;
+  const fresh = defaultState();
+  fresh.theme = theme;
+  fresh.bg = null;
+  adoptTabs(fresh);
   organizeColumns();
   fileHandle = null;
   folderFileName = null; folderReady = false;
@@ -4313,6 +4940,7 @@ async function newProject(){
   hpos = -1;
   pushHistory('Новый проект');
   render();
+  renderTabs();
   updateHistoryUI();
   saveLocal();
   toast('Создан новый проект');
@@ -5240,6 +5868,8 @@ if(window.NoemNative){
     const m = document.querySelector('.modal.open');
     if(m){ const b = m.querySelector('#pickCancel, #hkClose'); if(b) b.click(); else m.classList.remove('open'); return true; }
     if(a && (a.isContentEditable || /^(INPUT|TEXTAREA)$/.test(a.tagName))){ a.blur(); return true; }
+    const tw = document.querySelector('.tt-win.open');
+    if(tw){ tw.classList.remove('open'); $('tabTrashBtn').classList.remove('on'); return true; }
     const p = document.querySelector('.bg-pop.open');
     if(p){ p.classList.remove('open'); return true; }
     const s = document.querySelector('.side-panel.open');
@@ -5262,7 +5892,7 @@ if(window.NoemNative){
   let mem = null;   /* the file version this window has seen: kept per window, so two tabs do not mislead each other */
   const jget = k => { try{ return JSON.parse(localStorage.getItem(k)); }catch(_){ return null; } };
   const hash = s => { let h = 2166136261; for(let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return (h >>> 0) + ':' + s.length; };
-  const noBg = sig => { const o = JSON.parse(sig); delete o.bg; return hash(JSON.stringify(o)); };
+  const noBg = sig => { const o = JSON.parse(sig); o.tabs.forEach(t => delete t.bg); (o.tabTrash || []).forEach(t => delete t.bg); return hash(JSON.stringify(o)); };
   const bind = (name, text, sig) => { mem = { name, disk:hash(text), local:noBg(sig) }; localStorage.setItem(SYNC, JSON.stringify(mem)); localStorage.removeItem(UNSAVED); };
   const unbind = () => { mem = null; localStorage.removeItem(SYNC); localStorage.setItem(UNSAVED, '1'); };
   const baseApply = applyLoaded, baseNew = newProject, baseOpenFolder = openFromFolder;
@@ -5356,7 +5986,7 @@ if(window.NoemNative){
       if(!dirty) take(b.name, r.text);
       else if(hash(r.text) !== b.disk) await conflict(b.name, r.text);
       else {   /* the app was closed before the last edits reached the folder */
-        if(!state.bg) state.bg = normalize(JSON.parse(r.text)).bg;
+        restoreBgs(r.text);
         applyBg();
         folderFileName = b.name; setFileName(b.name);
         await put(b.name);
@@ -5596,10 +6226,15 @@ if(IS_ANDROID){
   const stored = loadLocal();
   let emb = null;
   if(!stored && EMBED){ try{ emb = normalize(EMBED.project); }catch(_){ emb = null; } }
-  state = stored || emb || defaultState();
-  if(!state.bg){
-    try{ const r = localStorage.getItem(BG_KEY); if(r){ const b = JSON.parse(r); if(b && b.src) state.bg = Object.assign({}, BG_DEF, b); } }catch(_){}
-  }
+  adoptTabs(stored || emb || defaultState());
+  try{
+    const b = JSON.parse(localStorage.getItem(BG_KEY));
+    if(b && b.src && !state.bg) state.bg = Object.assign({}, BG_DEF, b);   /* saved by 4.8 */
+    if(b && b.tabs){
+      tabs.forEach(t => { const st = t.id === activeTabId ? state : t.st; if(b.tabs[t.id]) st.bg = Object.assign({}, BG_DEF, b.tabs[t.id]); });
+      tabTrash.forEach(t => { if(b.tabs[t.id]) t.st.bg = Object.assign({}, BG_DEF, b.tabs[t.id]); });
+    }
+  }catch(_){}
   organizeColumns();
   document.documentElement.dataset.theme = state.theme;
   $('btnTheme').innerHTML = icon(state.theme === 'dark' ? 'sun' : 'moon');
@@ -5609,7 +6244,9 @@ if(IS_ANDROID){
   hpos = -1;
   pushHistory('Проект загружен');
   render();
+  renderTabs();
   updateHistoryUI();
+  applyTabCfg();
   saveLocal();
   folderStartup();
 })();
