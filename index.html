@@ -768,6 +768,34 @@ html[data-platform=android][data-curtain][data-tabs=top][data-tabs-hide] .tab-tr
   .side-panel.pos-top{bottom:calc(50% - (var(--tt) + var(--tb)) / 2)}
   .side-panel.pos-bot{top:calc(50% - (var(--tt) + var(--tb)) / 2)}
 }
+.lockdlg{border:1px solid var(--border);border-radius:14px;background:var(--panel);color:var(--text);padding:20px;width:min(340px,90vw);max-height:90dvh;overflow:auto;font:500 14px/1.4 var(--sans)}
+.lockdlg::backdrop{background:rgba(0,0,0,.6)}
+.lkf{display:flex;flex-direction:column;gap:10px}
+.lkf h2,.lkf p{margin:0;overflow-wrap:anywhere}
+.lkf input{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:9px;border-radius:9px;border:1px solid var(--border);background:transparent;color:inherit;font:inherit;user-select:text}
+.lk-err{color:#e5484d}.lk-note{font-size:12px;color:var(--muted)}
+.lockpane{position:fixed;z-index:20;display:flex;overflow:auto;padding:20px;background:var(--bg);color:var(--text);font:500 14px/1.4 var(--sans)}
+.lockpane .lkf{margin:auto;width:min(300px,100%)}
+html.tab-locked .app>:not(.tabbar,.tab-scrim,.tab-hint,.toasts,.lockpane,.topbar,.bg-pop,.modal,.ctx-back,.ctx-menu,#modal,#tabTrashWin),html.tab-locked .app>:not(.tabbar,.tab-scrim,.tab-hint,.toasts,.lockpane,.topbar,.bg-pop,.modal,.ctx-back,.ctx-menu,#modal,#tabTrashWin) *{visibility:hidden!important}
+.tab .tlock{display:inline-flex;flex:none;align-items:center;justify-content:center;padding:4px;cursor:pointer;vertical-align:middle}
+.tab .tlock svg{width:13px;height:13px}
+.tab:has(.tlock){display:flex;align-items:center;justify-content:center;gap:2px}
+html[data-tabs=left]:not([data-tabs-hide]) .tab:has(.tlock),html[data-tabs=right]:not([data-tabs-hide]) .tab:has(.tlock){flex-direction:column}
+.tab:has(.tlock) span{min-width:0}
+html.tab-locked #searchWrap{display:none!important}
+html.tab-locked .topbar .brand{order:-3;margin-right:0!important}
+html.tab-locked .topbar #fileName{order:-2;margin:0!important}
+html.tab-locked .topbar .proj{order:-1;position:static!important;transform:none!important;margin:0!important;justify-content:flex-start;text-align:left}
+html.tab-locked .topbar .proj input{text-align:left}
+html.tab-locked .topbar .spacer{display:block!important;flex:1 1 0!important;order:0}
+html.tab-locked :is(#btnView,#btnUndo,#btnRedo,#btnHistory,#btnExport,#btnBg,#btnLockNow,.topbar .seg,.topbar .seg+.tool-sep){display:none!important}
+html.tab-locked #bgPop{display:none}
+.lk-pw{display:block;position:relative}
+.lkf .lk-pw input{padding-right:46px}
+.lk-eye{position:absolute;right:2px;bottom:0;top:4px;width:42px;display:flex;align-items:center;justify-content:center;border:0;background:none;color:var(--muted);cursor:pointer}
+.lk-eye svg{width:18px;height:18px}
+.lkf .lk-check{display:flex;align-items:center;gap:10px;cursor:pointer}
+.lkf .lk-check input{width:18px;height:18px;margin:0;accent-color:var(--accent)}
 </style>
 </head>
 <body>
@@ -804,7 +832,8 @@ html[data-platform=android][data-curtain][data-tabs=top][data-tabs-hide] .tab-tr
       <button class="btn" id="btnExport" title="Экспорт проекта">Экспорт</button>
       <button class="btn" id="btnNew">Новый</button>
       <span class="tool-sep"></span>
-      <button class="icon-btn" id="btnBg" title="Фон"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-image"/></svg></button>
+      <button class="icon-btn" id="btnLockNow" title="Пароль текущей вкладки" aria-label="Пароль текущей вкладки"></button>
+       <button class="icon-btn" id="btnBg" title="Фон"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-image"/></svg></button>
       <button class="icon-btn" id="btnTheme" title="Тема"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-moon"/></svg></button>
       <button class="icon-btn" id="btnFs" title="На весь экран"></button>
       <button class="icon-btn" id="btnSet" title="Настройки"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-gear"/></svg></button>
@@ -886,6 +915,7 @@ html[data-platform=android][data-curtain][data-tabs=top][data-tabs-hide] .tab-tr
     <h3 class="sub">Вкладки</h3>
     <div class="bg-row" id="tabPosRow"><button class="btn" data-pos="top">Сверху</button><button class="btn" data-pos="bottom">Снизу</button><button class="btn" data-pos="left">Слева</button><button class="btn" data-pos="right">Справа</button></div>
     <div class="bg-row"><button class="btn" id="tabHideBtn" role="switch"></button></div>
+    <div class="bg-row"><button class="btn" id="btnTabLock">Пароль текущей вкладки…</button></div>
      <div class="bg-row"><button class="btn" id="btnTabTrash">Корзина вкладок<span class="badge" id="tabTrashCount">0</span></button></div>
     <h3 class="sub">Слайдеры прокрутки</h3><div class="bg-row"><button class="btn" id="railTopBtn">Сверху</button><button class="btn" id="railBotBtn">Снизу</button></div>
     <h3 class="sub">Палитра</h3><div class="chips" id="palList"></div>
@@ -1033,7 +1063,7 @@ const vmods = { shift:false, alt:false, ctrl:false };
 
 /* ---------------- HOTKEYS (v3.1) ---------------- */
 /* ВАЖНО: при каждом изменении файла обновляйте APP_VERSION (и имя файла) */
-const APP_VERSION = '6.0';
+const APP_VERSION = '6.8';
 $('appVer').textContent = 'v' + APP_VERSION;
 const HK_DEFS = [
   { sec:'Клавиатура', id:'undo',     def:'Ctrl+Z',       txt:'Отменить действие' },
@@ -1199,7 +1229,9 @@ function normalize(data){
     archive: Array.isArray(data.archive) ? data.archive.map(normCard) : [],
     archiveCols: Array.isArray(data.archiveCols) ? data.archiveCols.map(normTrashCol) : [],
     name: (typeof data.name === 'string' && data.name.trim()) ? data.name.trim().slice(0, 60) : DEFAULT_NAME,
-    bg: (data.bg && typeof data.bg.src === 'string') ? Object.assign({}, BG_DEF, data.bg) : null
+    bg: (data.bg && typeof data.bg.src === 'string') ? Object.assign({}, BG_DEF, data.bg) : null,
+    lock: (data.lock && data.lock.salt && data.lock.hash) ? data.lock : null,
+    sealed: (data.lock && data.lock.enc && data.sealed) ? data.sealed : undefined
   };
   normalizeGroupsOn(st);
   return st;
@@ -3381,7 +3413,7 @@ function saveLocal(){
     writeLocal();
   }, 250);
 }
-function serializeTab(id, st){
+function plainTab(id, st){
   return {
     id,
     name: st.name || DEFAULT_NAME,
@@ -3391,7 +3423,8 @@ function serializeTab(id, st){
     trashCols: st.trashCols || [],
     archive: st.archive || [],
     archiveCols: st.archiveCols || [],
-    bg: st.bg || null
+    bg: st.bg || null,
+    lock: st.lock || null
   };
 }
 function serialize(){
@@ -4529,9 +4562,11 @@ function renderTabs(){
     b.addEventListener('click', () => { if(!tabNoClick) switchTab(t.id); });
     b.addEventListener('pointerdown', e => startTabDrag(e, b, t.id));
     b.addEventListener('contextmenu', e => { e.preventDefault(); e.stopPropagation(); if(tabPointer !== 'touch') tabMenu(b, t.id); });
+    lockMark(b, t);
     list.appendChild(b);
     if(on) requestAnimationFrame(() => revealTab(b));
   });
+  lockCheck();
 }
 /* keep what belongs to the tab being left: state, undo history, scroll */
 function stashTab(){
@@ -4583,6 +4618,7 @@ function addTab(){
   insertTab(st, tabs.length);
 }
 function duplicateTab(id){
+  if(lockBlocks(id)) return;
   stashTab();
   const i = tabs.findIndex(t => t.id === id);
   const st = clone(tabs[i].st);
@@ -4600,6 +4636,7 @@ async function renameTab(id){
 }
 /* moves a tab to the tab trash with no questions asked (also used when a tab is dropped on the trash button) */
 function trashTab(id){
+  if(lockBlocks(id)) return;
   if(tabs.length < 2){ toast('Это единственная вкладка: удалить её нельзя', true); return; }
   const i = tabs.findIndex(x => x.id === id);
   if(i < 0) return;
@@ -4614,6 +4651,7 @@ function trashTab(id){
   toast('Вкладка перемещена в корзину вкладок');
 }
 async function deleteTab(id){
+  if(lockBlocks(id)) return;
   if(tabs.length < 2){ toast('Это единственная вкладка: удалить её нельзя', true); return; }
   const t = tabs.find(x => x.id === id);
   const full = tabTrash.length >= TAB_TRASH_MAX;
@@ -5889,7 +5927,7 @@ if(IS_ANDROID){
       { label:'Сохранить',       fn: () => $('btnSave').click() },
       { label:'Сохранить как…',  fn: () => $('btnSaveAs').click() },
       { label:'Открыть…',        fn: () => $('btnOpen').click() },
-      { label:'Экспорт…',        fn: () => $('btnExport').click() },
+      ...(isLocked(state) ? [] : [{ label:'Экспорт…', fn: () => $('btnExport').click() }]),
       { label:'Новый',           fn: () => $('btnNew').click() }
     ]);
   });
@@ -6342,6 +6380,263 @@ if(IS_ANDROID){
     if(await runConflictTool(null, false)) return;
     return prevOpenFolder(startup);
   };
+}
+
+/* ---- tab password (v6.2): an access lock, the data itself is not encrypted ---- */
+const unlocked = new Set();   /* lock hashes opened in this session */
+let lockDlg = null, lockPane = null;
+const tabSt = id => { if(id === activeTabId) return state; const t = tabs.find(x => x.id === id); return t && t.st; };
+function lockHash(pw, salt){
+  let a = 0xdeadbeef, b = 0x41c6ce57;
+  const s = salt + pw;
+  for(let r = 0; r < 3000; r++) for(let i = 0; i < s.length; i++){
+    const c = s.charCodeAt(i) + r;
+    a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677) ^ (a >>> 15);
+  }
+  return (a >>> 0).toString(16) + (b >>> 0).toString(16);
+}
+function lockOk(lock, pw, st){
+  if(!lock.enc) return lockHash(pw, lock.salt) === lock.hash;
+  const key = deriveKey(pw, lock.salt), have = cryptKeys[lock.salt];
+  if(st && st.sealed ? !macOk(key, st.sealed) : !(have && to64(have.mac) === to64(key.mac))) return false;
+  cryptKeys[lock.salt] = key;
+  return true;
+}
+function lockClose(){ if(!lockDlg) return; const d = lockDlg; lockDlg = null; d.close(); d.remove(); }
+function lockShow(html){
+  lockClose();
+  const d = lockDlg = document.createElement('dialog');
+  d.className = 'lockdlg';
+  d.innerHTML = '<form class="lkf" novalidate>' + html + '<p class="lk-err" role="alert"></p></form>';
+  ['keydown','keyup','paste','copy','cut'].forEach(n => d.addEventListener(n, e => e.stopPropagation()));
+  d.addEventListener('close', () => { if(lockDlg === d){ lockDlg = null; d.remove(); } });
+  document.body.appendChild(d); d.showModal();
+  return d;
+}
+const eyeSvg = shown => '<svg class="i" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>' + (shown ? '<path d="M4 4l16 16"/>' : '') + '</svg>';
+const lkInput = (n, label, type) => {
+  const input = '<input name="' + n + '" type="' + (type || 'password') + '" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="100">';
+  return '<label>' + label + (type ? input : '<span class="lk-pw">' + input + '<button type="button" class="lk-eye" title="Показать пароль" aria-label="Показать пароль">' + eyeSvg(false) + '</button></span>') + '</label>';
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest?.('.lk-eye');
+  if(!b) return;
+  e.preventDefault();
+  const input = b.previousElementSibling, show = input.type === 'password';
+  input.type = show ? 'text' : 'password';
+  b.innerHTML = eyeSvg(show);
+  b.title = show ? 'Скрыть пароль' : 'Показать пароль';
+  b.setAttribute('aria-label', b.title);
+  input.focus();
+});
+const lockSvg = open => '<svg class="i" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="' + (open ? 'M8 11V7a4 4 0 0 1 7.5-2' : 'M8 11V7a4 4 0 0 1 8 0v4') + '"/></svg>';
+const isLocked = st => !!(st && st.lock && (st.sealed || !unlocked.has(st.lock.hash)));
+function lockNow(id){
+  const st = tabSt(id);
+  if(!st || !st.lock) return;
+  unlocked.delete(st.lock.hash);
+  renderTabs();
+}
+function lockMark(b, t){
+  const st = tabSt(t.id);
+  if(!st.lock) return;
+  const shut = isLocked(st), m = document.createElement('i');
+  m.className = 'tlock'; m.innerHTML = lockSvg(!shut); m.title = shut ? 'Вкладка закрыта' : 'Закрыть доступ';
+  if(!shut){
+    m.addEventListener('pointerdown', e => e.stopPropagation());
+    m.addEventListener('click', e => { e.stopPropagation(); lockNow(t.id); });
+  }
+  b.appendChild(m);
+}
+/* the pane takes the place of the content; the tab bar stays where the user put it */
+function lockPlace(){
+  if(!lockPane) return;
+  const bar = $('tabbar'), pos = tabCfg.pos, r = bar.getBoundingClientRect(), s = lockPane.style;
+  s.top = s.right = s.bottom = s.left = '0';
+  const under = document.querySelector('.topbar').getBoundingClientRect().bottom + 'px';
+  s.top = under;
+  if(tabCfg.hide) return;
+  if(pos === 'bottom') s.bottom = (innerHeight - r.top) + 'px';
+  else if(pos === 'left') s.left = r.right + 'px';
+  else if(pos === 'right') s.right = (innerWidth - r.left) + 'px';
+}
+window.addEventListener('resize', lockPlace);
+const lockRO = new ResizeObserver(lockPlace);
+lockRO.observe($('tabbar')); lockRO.observe(document.querySelector('.topbar'));
+function lockCheck(){
+  const id = activeTabId, lock = state.lock, shut = isLocked(state);
+  $('btnLockNow').innerHTML = lockSvg(!lock);
+  document.documentElement.classList.toggle('tab-locked', shut);
+  if(lockPane && (!shut || lockPane.dataset.id !== id)){ lockPane.remove(); lockPane = null; }
+  if(!shut) return;
+  if(lockPane) return lockPlace();
+  if(document.activeElement) document.activeElement.blur();
+  const p = lockPane = document.createElement('div');
+  p.className = 'lockpane'; p.dataset.id = id;
+  p.innerHTML = '<form class="lkf" novalidate><h2>🔒 <span></span></h2>' + lkInput('pw', 'Пароль') + '<button class="btn" type="submit">Открыть</button>'
+    + (lock.hint ? '<button class="btn" type="button" data-hint>Показать подсказку</button><p class="lk-hint" hidden></p>' : '')
+    + '<p class="lk-err" role="alert"></p></form>';
+  p.querySelector('h2 span').textContent = state.name || DEFAULT_NAME;
+  const h = p.querySelector('[data-hint]');
+  if(h) h.addEventListener('click', () => { const q = p.querySelector('.lk-hint'); q.textContent = 'Подсказка: ' + lock.hint; q.hidden = false; h.hidden = true; });
+  ['keydown','keyup','paste','copy','cut','drop','dragover'].forEach(n => p.addEventListener(n, e => e.stopPropagation()));
+  p.querySelector('form').addEventListener('submit', e => {
+    e.preventDefault();
+    const f = e.target;
+    if(!lockOk(lock, f.pw.value, state)){ p.querySelector('.lk-err').textContent = 'Неверный пароль'; f.pw.select(); return; }
+    unlocked.add(lock.hash);
+    if(state.sealed) unseal(); else renderTabs();
+  });
+  document.querySelector('.app').appendChild(p);
+  lockPlace();
+}
+/* files dropped onto a closed tab are ignored */
+['dragover','drop'].forEach(n => window.addEventListener(n, e => { if(isLocked(state)){ e.preventDefault(); e.stopImmediatePropagation(); } }, true));
+/* no global shortcuts or paste into a closed tab */
+['keydown','paste','copy','cut'].forEach(n => window.addEventListener(n, e => {
+  if(isLocked(state) && e.key !== 'Escape' && !e.target.closest?.('input,textarea,.lockpane,.lockdlg,.modal')) e.stopImmediatePropagation();
+}, true));
+function lockSetup(){
+  if(lockBlocks(activeTabId)) return;
+  setPop.classList.remove('open');
+  const id = activeTabId, old = state.lock;
+  const d = lockShow('<h2>Пароль вкладки</h2>' + (old ? lkInput('old', 'Текущий пароль') : '')
+    + lkInput('pw', 'Новый пароль') + lkInput('pw2', 'Повторите пароль') + lkInput('hint', 'Подсказка (необязательно)', 'text')
+    + '<label class="lk-check"><input name="enc" type="checkbox" role="switch">Шифровать данные</label>'
+    + '<p class="lk-note">Забытый пароль восстановить нельзя. Без шифрования пароль закрывает доступ только в приложении. С шифрованием забытый пароль означает потерю данных вкладки, а версии до 6.8 её не откроют.</p>'
+    + '<button class="btn" type="submit">Сохранить</button>' + (old ? '<button class="btn" type="button" data-off>Снять пароль</button>' : '')
+    + '<button class="btn" type="button" data-x>Отмена</button>');
+  const f = d.querySelector('form'), err = m => { d.querySelector('.lk-err').textContent = m; };
+  if(old){ f.hint.value = old.hint || ''; f.enc.checked = !!old.enc; }
+  const done = (lock, msg) => { const st = tabSt(id); if(st){ st.lock = lock; if(lock) unlocked.add(lock.hash); saveLocal(); } lockClose(); renderTabs(); toast(msg); };
+  const checkOld = () => !old || lockOk(old, f.old.value) || (err('Неверный текущий пароль'), false);
+  d.querySelector('[data-x]').addEventListener('click', lockClose);
+  if(old) d.querySelector('[data-off]').addEventListener('click', () => { if(checkOld()) done(null, 'Пароль снят'); });
+  f.addEventListener('submit', e => {
+    e.preventDefault();
+    const pw = f.pw.value, hint = f.hint.value.trim();
+    if(!checkOld()) return;
+    if(!pw) return err('Введите новый пароль');
+    if(pw !== f.pw2.value) return err('Пароли не совпадают');
+    if(hint.toLowerCase().includes(pw.toLowerCase())) return err('Подсказка не должна содержать пароль');
+    const salt = uid() + uid();
+    if(f.enc.checked){
+      cryptKeys[salt] = deriveKey(pw, salt);
+      done({ salt, hash: 'enc:' + salt, hint, enc: true }, 'Пароль установлен, данные шифруются');
+    } else done({ salt, hash: lockHash(pw, salt), hint }, 'Пароль установлен');
+  });
+}
+function lockBlocks(id){
+  const st = tabSt(id);
+  if(!st || !st.lock || (id === activeTabId && lockOpenId === id)) return false;
+  toast('Сначала откройте вкладку паролем', true);
+  return true;
+}
+function lockBlocks(id){
+  if(!isLocked(tabSt(id))) return false;
+  toast('Сначала откройте вкладку паролем', true);
+  return true;
+}
+$('btnTabLock').addEventListener('click', lockSetup);
+$('btnLockNow').addEventListener('click', lockSetup);
+/* leaving with the Android "Back" button ends the session */
+if(window.noemBack){
+  const back = window.noemBack;
+  window.noemBack = () => { const r = back(); if(!r){ unlocked.clear(); lockClose(); renderTabs(); } return r; };
+}
+
+/* ---- tab encryption (v6.8): PBKDF2-SHA256 + ChaCha20 + HMAC-SHA256; synchronous, because saving is ---- */
+var cryptKeys = {}, sealCache = {}, shaK, shaH;
+function sha256(msg){
+  if(!shaK){
+    const primes = [];
+    for(let n = 2; primes.length < 64; n++) if(primes.every(p => n % p)) primes.push(n);
+    const frac = x => ((x % 1) * 4294967296) >>> 0;
+    shaK = primes.map(p => frac(Math.cbrt(p))); shaH = primes.slice(0, 8).map(p => frac(Math.sqrt(p)));
+  }
+  const len = ((msg.length + 72) >> 6) << 6, m = new Uint8Array(len), v = new DataView(m.buffer), w = new Int32Array(64), h = shaH.slice();
+  m.set(msg); m[msg.length] = 128;
+  v.setUint32(len - 8, Math.floor(msg.length / 536870912)); v.setUint32(len - 4, (msg.length << 3) >>> 0);
+  const r = (x, n) => (x >>> n) | (x << (32 - n));
+  for(let o = 0; o < len; o += 64){
+    let [a,b,c,d,e,f,g,k] = h;
+    for(let i = 0; i < 64; i++){
+      w[i] = i < 16 ? v.getInt32(o + i * 4) : (w[i-16] + w[i-7] + (r(w[i-15],7) ^ r(w[i-15],18) ^ (w[i-15] >>> 3)) + (r(w[i-2],17) ^ r(w[i-2],19) ^ (w[i-2] >>> 10))) | 0;
+      const t = (k + (r(e,6) ^ r(e,11) ^ r(e,25)) + ((e & f) ^ (~e & g)) + shaK[i] + w[i]) | 0;
+      const u = ((r(a,2) ^ r(a,13) ^ r(a,22)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+      k = g; g = f; f = e; e = (d + t) | 0; d = c; c = b; b = a; a = (t + u) | 0;
+    }
+    [a,b,c,d,e,f,g,k].forEach((x, i) => h[i] = (h[i] + x) >>> 0);
+  }
+  const out = new Uint8Array(32), ov = new DataView(out.buffer);
+  h.forEach((x, i) => ov.setUint32(i * 4, x));
+  return out;
+}
+const bytesOf = s => new TextEncoder().encode(s);
+const joinBytes = (a, b) => { const r = new Uint8Array(a.length + b.length); r.set(a); r.set(b, a.length); return r; };
+function hmacKey(key){
+  const k = new Uint8Array(64); k.set(key.length > 64 ? sha256(key) : key);
+  const i = k.map(x => x ^ 0x36), o = k.map(x => x ^ 0x5c);
+  return msg => sha256(joinBytes(o, sha256(joinBytes(i, msg))));
+}
+function deriveKey(pw, salt){
+  const prf = hmacKey(bytesOf(pw));
+  let u = prf(joinBytes(bytesOf(salt), new Uint8Array([0,0,0,1])));
+  const t = u.slice();
+  for(let n = 1; n < 50000; n++){ u = prf(u); for(let i = 0; i < 32; i++) t[i] ^= u[i]; }
+  const sub = hmacKey(t);
+  return { enc: sub(bytesOf('enc')), mac: sub(bytesOf('mac')) };
+}
+function chacha20(key, nonce, data){
+  const out = new Uint8Array(data.length), s = new Uint32Array(16), x = new Uint32Array(16);
+  const kv = new DataView(key.buffer, key.byteOffset), nv = new DataView(nonce.buffer, nonce.byteOffset);
+  s.set([0x61707865, 0x3320646e, 0x79622d32, 0x6b206574]);
+  for(let i = 0; i < 8; i++) s[4 + i] = kv.getUint32(i * 4, true);
+  for(let i = 0; i < 3; i++) s[13 + i] = nv.getUint32(i * 4, true);
+  const rot = (v, n) => (v << n) | (v >>> (32 - n));
+  const q = (a, b, c, d) => {
+    x[a] += x[b]; x[d] = rot(x[d] ^ x[a], 16); x[c] += x[d]; x[b] = rot(x[b] ^ x[c], 12);
+    x[a] += x[b]; x[d] = rot(x[d] ^ x[a], 8);  x[c] += x[d]; x[b] = rot(x[b] ^ x[c], 7);
+  };
+  for(let p = 0, n = 1; p < data.length; p += 64, n++){
+    s[12] = n; x.set(s);
+    for(let i = 0; i < 10; i++){ q(0,4,8,12); q(1,5,9,13); q(2,6,10,14); q(3,7,11,15); q(0,5,10,15); q(1,6,11,12); q(2,7,8,13); q(3,4,9,14); }
+    for(let i = 0; i < 64 && p + i < data.length; i++) out[p + i] = data[p + i] ^ ((x[i >> 2] + s[i >> 2]) >>> (8 * (i & 3)));
+  }
+  return out;
+}
+const to64 = b => { let s = ''; for(let i = 0; i < b.length; i += 8192) s += String.fromCharCode.apply(null, b.subarray(i, i + 8192)); return btoa(s); };
+const from64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const SEALED_KEYS = ['columns','groups','trash','trashCols','archive','archiveCols','bg'];
+const contentOf = o => JSON.stringify(SEALED_KEYS.reduce((r, k) => (r[k] = o[k], r), {}));
+function serializeTab(id, st){
+  const o = plainTab(id, st);
+  if(!st.lock || !st.lock.enc) return o;
+  let sealed = st.sealed;
+  if(!sealed){
+    const salt = st.lock.salt, key = cryptKeys[salt], plain = contentOf(o);
+    let c = sealCache[id];
+    if(!c || c.salt !== salt || c.plain !== plain){
+      const iv = crypto.getRandomValues(new Uint8Array(12)), data = chacha20(key.enc, iv, bytesOf(plain));
+      c = sealCache[id] = { salt, plain, sealed: { iv: to64(iv), data: to64(data), mac: to64(hmacKey(key.mac)(joinBytes(iv, data))) } };
+    }
+    sealed = c.sealed;
+  }
+  SEALED_KEYS.forEach(k => o[k] = k === 'bg' ? null : []);
+  o.sealed = sealed;
+  return o;
+}
+const macOk = (key, x) => to64(hmacKey(key.mac)(joinBytes(from64(x.iv), from64(x.data)))) === x.mac;
+/* decrypts a tab that came from storage; the empty history made while it was closed is thrown away */
+function unseal(){
+  const x = state.sealed, key = cryptKeys[state.lock.salt];
+  const plain = new TextDecoder().decode(chacha20(key.enc, from64(x.iv), from64(x.data)));
+  const n = normalize(JSON.parse(plain));
+  SEALED_KEYS.forEach(k => state[k] = n[k]);
+  delete state.sealed;
+  sealCache[activeTabId] = { salt: state.lock.salt, plain: contentOf(plainTab(activeTabId, state)), sealed: x };
+  const t = curTab(); t.st = state; t.history = null;
+  showTab(activeTabId);
 }
 
 /* ---------------- INIT ---------------- */
